@@ -1,0 +1,67 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}จัดการอาจารย์{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    {# แสดง Flash messages #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card my-4">
+        <div class="card-header p-0 position-relative mt-n4 mx-3 z-index-2">
+            <div class="bg-gradient-primary shadow-primary border-radius-lg pt-4 pb-3">
+                <h6 class="text-white text-capitalize ps-3">
+                    <i class="fas fa-chalkboard-teacher me-2"></i>
+                    รายชื่ออาจารย์
+                </h6>
+            </div>
+        </div>
+        <div class="card-body">
+            <a href="{{ url_for('admin_add_teacher') }}" class="btn btn-primary mb-3">เพิ่มอาจารย์</a>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ชื่อผู้ใช้</th>
+                            <th>ชื่อ</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for teacher in teachers %}
+                        <tr>
+                            <td>{{ teacher.username }}</td>
+                            <td>{{ teacher.name }}</td>
+                            <td>
+                                <a href="{{ url_for('admin_edit_teacher', teacher_internal_id=teacher.id) }}"
+                                    class="btn btn-warning btn-sm text-white">แก้ไข</a>
+                                <form method="post"
+                                    action="{{ url_for('admin_delete_teacher', teacher_internal_id=teacher.id) }}"
+                                    style="display:inline;"
+                                    onsubmit="return confirm('คุณต้องการลบอาจารย์ {{ teacher.name }} ({{ teacher.username }}) ใช่หรือไม่? การลบอาจารย์จะลบวิชา การลงทะเบียน และประวัติการเข้าเรียนที่เกี่ยวข้องทั้งหมดด้วย');">
+                                    <button type="submit" class="btn btn-danger btn-sm">ลบ</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center">ไม่มีข้อมูลอาจารย์</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

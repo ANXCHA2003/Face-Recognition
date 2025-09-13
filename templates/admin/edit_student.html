@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>แก้ไขนักศึกษา</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(to right, #ffe6f0, #e6f7ff);
+            /* เปลี่ยนเป็น gradient ที่เข้ากับธีมหลัก */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .form-container {
+            max-width: 500px;
+            margin: 4rem auto;
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            /* ปรับ shadow ให้เข้ากับธีมหลัก */
+        }
+
+        h2 {
+            color: #ff66a3;
+            /* เปลี่ยนสีให้เข้ากับธีมหลัก */
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #555;
+            /* สีข้อความ label ทั่วไป */
+        }
+
+        .btn-custom {
+            /* ใช้ชื่อคลาสเดียวกับปุ่มอื่นๆ เพื่อความสอดคล้อง */
+            background-color: #ff66a3;
+            color: white;
+            border: none;
+            font-weight: 600;
+            border-radius: 8px;
+            /* ปรับให้เข้ากับปุ่มอื่นๆ */
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            background-color: #ff3385;
+        }
+
+        .btn-secondary {
+            border-radius: 8px;
+            /* ปรับให้เข้ากับปุ่มอื่นๆ */
+            font-weight: 600;
+        }
+
+        /* Style สำหรับ Flash messages */
+        .alert {
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            /* ทำให้ input มีมุมมนขึ้น */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-container shadow-sm">
+        <h2>แก้ไขข้อมูลนักศึกษา</h2>
+
+        {# แสดง Flash messages #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="post" novalidate>
+            <div class="mb-3">
+                <label for="student_id" class="form-label">รหัสนักศึกษา</label>
+                <input type="text" class="form-control" id="student_id" name="student_id"
+                    value="{{ student.student_id }}" required />
+            </div>
+            <div class="mb-3">
+                <label for="name" class="form-label">ชื่อ</label>
+                <input type="text" class="form-control" id="name" name="name" value="{{ student.name }}" required />
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">รหัสผ่าน (กรอกใหม่หากต้องการเปลี่ยน)</label>
+                <input type="password" class="form-control" id="password" name="password"
+                    placeholder="เว้นว่างไว้หากไม่ต้องการเปลี่ยนรหัสผ่าน" />
+            </div>
+            <hr class="my-4">
+            <h5 class="mb-3 text-muted">ข้อมูลเพิ่มเติม (ไม่บังคับ)</h5>
+            <div class="mb-3">
+                <label for="faculty" class="form-label">คณะ</label>
+                <input type="text" class="form-control" id="faculty" name="faculty"
+                    value="{{ student.get('faculty', '') }}" />
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="major" class="form-label">โปรแกรมวิชา</label>
+                    <input type="text" class="form-control" id="major" name="major"
+                        value="{{ student.get('major', '') }}" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="year" class="form-label">ชั้นปี</label>
+                    <input type="text" class="form-control" id="year" name="year"
+                        value="{{ student.get('year', '') }}" />
+                </div>
+            </div>
+            <div class="mb-4">
+                <label for="phone" class="form-label">เบอร์โทรศัพท์</label>
+                <input type="tel" class="form-control" id="phone" name="phone" value="{{ student.get('phone', '') }}"
+                    placeholder="เช่น 0812345678" />
+            </div>
+            <div class="mb-4">
+                <label class="form-label">การแจ้งเตือนผู้ปกครองผ่าน LINE</label>
+                {% if student.get('parent_line_user_id') %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>เชื่อมต่อแล้ว:</strong> <code>{{ student.get('parent_line_user_id') }}</code>
+                </div>
+                <p class="small text-muted">หากต้องการเปลี่ยนบัญชี ให้ส่งลิงก์สำหรับเชื่อมต่อใหม่ให้ผู้ปกครองอีกครั้ง
+                </p>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>ยังไม่ได้เชื่อมต่อ</strong>
+                </div>
+                {% endif %}
+                <label for="line-link" class="form-label small">ลิงก์สำหรับส่งให้ผู้ปกครองเชื่อมต่อบัญชี:</label>
+                <input type="text" readonly class="form-control" id="line-link"
+                    value="{{ url_for('link_line_start', student_internal_id=student.id, _external=True) }}">
+            </div>
+            <button type="submit" class="btn btn-custom w-100">บันทึก</button>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary w-100 mt-2">ยกเลิก</a>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

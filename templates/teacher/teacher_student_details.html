@@ -1,0 +1,169 @@
+{% extends "teacher/base_teacher.html" %}
+
+{% block title %}ข้อมูลนักศึกษา - {{ student.name }}{% endblock %}
+
+{% block style %}
+<style>
+    .profile-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2.5rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .profile-header .avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        color: #495057;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .profile-header h2 {
+        font-weight: 700;
+        color: #343a40;
+    }
+
+    .profile-header p {
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .info-section .info-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .info-section .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-section .info-label {
+        font-weight: 600;
+        color: #495057;
+        width: 150px;
+    }
+
+    .info-section .info-value {
+        color: #212529;
+    }
+
+    .course-list .list-group-item {
+        border-radius: 0.5rem;
+        margin-bottom: 0.5rem;
+        border-left: 4px solid #0d6efd;
+    }
+
+    .status-eligible {
+        color: #198754;
+        font-weight: 700;
+    }
+
+    .status-ineligible {
+        color: #dc3545;
+        font-weight: 700;
+    }
+
+    .attendance-stats {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .course-item-details {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <h2>{{ student.name }}</h2>
+            <p>รหัสนักศึกษา: {{ student.student_id }}</p>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <h4 class="mb-3">ข้อมูลการติดต่อ</h4>
+                <div class="info-section">
+                    <div class="info-item">
+                        <span class="info-label">เบอร์โทรศัพท์:</span>
+                        <span class="info-value">{{ student.get('phone', 'ยังไม่มีข้อมูล') }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h4 class="mb-3">ข้อมูลการศึกษา</h4>
+                <div class="info-section">
+                    <div class="info-item">
+                        <span class="info-label">คณะ:</span>
+                        <span class="info-value">{{ student.get('faculty', 'ยังไม่มีข้อมูล') }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">โปรแกรมวิชา:</span>
+                        <span class="info-value">{{ student.get('major', 'ยังไม่มีข้อมูล') }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">ชั้นปี:</span>
+                        <span class="info-value">{{ student.get('year', 'ยังไม่มีข้อมูล') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div>
+            <h4 class="mb-3">รายวิชาที่ลงทะเบียน (กับอาจารย์ท่านนี้)</h4>
+            {% if enrolled_courses %}
+            <ul class="list-group course-list">
+                {% for course in enrolled_courses %}
+                <li class="list-group-item course-item-details">
+                    <div>
+                        <strong>{{ course.course_code }}</strong> - {{ course.course_name }}
+                        <div class="attendance-stats">
+                            ขาด: {{ course.get('absent_count', 0) }} ครั้ง, ลา: {{ course.get('excused_count', 0) }}
+                            ครั้ง
+                        </div>
+                    </div>
+                    <div>
+                        {% if course.get('exam_eligible', True) %}
+                        <span class="status-eligible">มีสิทธิ์สอบ</span>
+                        {% else %}
+                        <span class="status-ineligible">ไม่มีสิทธิ์สอบ</span>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted">ไม่พบรายวิชาที่นักศึกษาลงทะเบียนกับคุณ</p>
+            {% endif %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('teacher_my_students') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i> กลับไปหน้ารายชื่อนักศึกษา
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

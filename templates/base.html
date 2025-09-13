@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ระบบเช็คชื่อด้วยใบหน้า{% endblock %}</title>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-functions-compat.js"></script>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #007bff;
+        }
+
+        header nav a {
+            margin-left: 1rem;
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+        }
+
+        main {
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .message-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .message-info {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>ระบบเช็คชื่อ</h1>
+        <nav>
+            {% if session.teacher_id %}
+            <a href="{{ url_for('teacher_dashboard') }}">หน้าหลัก</a>
+            <a href="{{ url_for('logout') }}">ออกจากระบบ</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>
+        // TODO: ใส่ Firebase config ของคุณตรงนี้
+        const firebaseConfig = { apiKey: "YOUR_API_KEY", authDomain: "YOUR_AUTH_DOMAIN", projectId: "YOUR_PROJECT_ID" };
+        if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+
+        const customToken = "{{ custom_token|default('', true) }}";
+        if (customToken && !firebase.auth().currentUser) {
+            firebase.auth().signInWithCustomToken(customToken).catch(err => console.error("Custom token sign-in failed:", err));
+        }
+    </script>
+</body>
+
+</html>

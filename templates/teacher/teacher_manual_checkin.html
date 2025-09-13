@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}จัดการการเข้าเรียน - {{ course.course_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">จัดการการเข้าเรียนด้วยตนเอง</h1>
+    <p class="mb-4">รายวิชา: {{ course.course_code }} - {{ course.course_name }}</p>
+
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">บันทึกการเข้าเรียน</h6>
+        </div>
+        <div class="card-body">
+            <form method="POST" id="attendance-form">
+                <div class="form-group row">
+                    <label for="attendance_date" class="col-sm-2 col-form-label">เลือกวันที่:</label>
+                    <div class="col-sm-4">
+                        <input type="date" class="form-control" id="attendance_date" name="attendance_date"
+                            value="{{ selected_date }}">
+                    </div>
+                    <div class="col-sm-6" id="loading-indicator" style="display: none;">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <span class="text-muted ml-2">กำลังโหลดข้อมูล...</span>
+                    </div>
+                </div>
+                <hr>
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>รหัสนักศึกษา</th>
+                                <th>ชื่อ-สกุล</th>
+                                <th>สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr data-student-id="{{ student.student_id }}">
+                                <td>{{ student.student_id }}</td>
+                                <td>{{ student.name }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                        <label class="btn btn-outline-success btn-sm">
+                                            <input type="radio" name="status_{{ student.student_id }}" value="present">
+                                            มา
+                                        </label>
+                                        <label class="btn btn-outline-warning btn-sm">
+                                            <input type="radio" name="status_{{ student.student_id }}" value="late"> สาย
+                                        </label>
+                                        <label class="btn btn-outline-danger btn-sm">
+                                            <input type="radio" name="status_{{ student.student_id }}" value="absent">
+                                            ขาด
+                                        </label>
+                                        <label class="btn btn-outline-info btn-sm">
+                                            <input type="radio" name="status_{{ student.student_id }}" value="leave"> ลา
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center">ไม่มีนักศึกษาที่ลงทะเบียนในรายวิชานี้</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const datePicker = document.getElementById('attendance_date');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const courseId = "{{ course_id }}";
+
+        // Function to fetch and apply attendance data for a given date
+        async function fetchAttendanceData(date) {
+            loadingIndicator.style.display = 'block';
+            try {
+                const response = await fetch(`/api/teacher/attendance/${courseId}/${date}`);
+                if (!response.ok) {
+                    throw new Error(`เกิดข้อผิดพลาด: ${response.statusText}`);
+                }
+                const attendanceRecords = await response.json();
+
+                // Update the UI
+                updateAttendanceUI(attendanceRecords);
+
+            } catch (error) {
+                console.error('Failed to fetch attendance data:', error);
+                alert('ไม่สามารถโหลดข้อมูลการเข้าเรียนได้');
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        }
+
+        // Function to update the radio buttons based on fetched data
+        function updateAttendanceUI(records) {
+            document.querySelectorAll('tbody tr[data-student-id]').forEach(row => {
+                const studentId = row.dataset.studentId;
+                const status = records[studentId];
+
+                row.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+                row.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+
+                if (status) {
+                    const radioToCheck = row.querySelector(`input[value="${status}"]`);
+                    if (radioToCheck) {
+                        radioToCheck.checked = true;
+                        radioToCheck.parentElement.classList.add('active');
+                    }
+                }
+            });
+        }
+
+        // Add event listener for date changes
+        datePicker.addEventListener('change', function () {
+            fetchAttendanceData(this.value);
+        });
+
+        // Fetch initial data for the selected date on page load
+        fetchAttendanceData(datePicker.value);
+    });
+</script>
+{% endblock %}

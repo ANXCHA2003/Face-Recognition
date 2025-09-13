@@ -1,0 +1,81 @@
+{% extends "teacher/base_teacher.html" %}
+
+{% block title %}คำขอลงทะเบียนเรียน{% endblock %}
+
+{% block content %}
+<style>
+    .table-container {
+        background: white;
+        border-radius: 1rem;
+        padding: 2.5rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    h3 {
+        color: #1f2937;
+        font-weight: 700;
+    }
+</style>
+<div class="container py-5">
+    <div class="table-container">
+        <h3 class="mb-4">คำขอลงทะเบียนที่รอการอนุมัติ</h3>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-4">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% if requests %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>รหัสนักศึกษา</th>
+                        <th>ชื่อนักศึกษา</th>
+                        <th>รหัสวิชา</th>
+                        <th>ชื่อวิชา</th>
+                        <th class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td>{{ req.student_id }}</td>
+                        <td>{{ req.student_name }}</td>
+                        <td>{{ req.course_code }}</td>
+                        <td>{{ req.course_name }}</td>
+                        <td class="text-center">
+                            <form method="POST" action="{{ url_for('teacher_manage_enrollment') }}"
+                                style="display: inline-block;">
+                                <input type="hidden" name="enrollment_id" value="{{ req.enrollment_id }}">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn btn-success btn-sm">อนุมัติ</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('teacher_manage_enrollment') }}"
+                                style="display: inline-block;">
+                                <input type="hidden" name="enrollment_id" value="{{ req.enrollment_id }}">
+                                <input type="hidden" name="action" value="reject">
+                                <button type="submit" class="btn btn-danger btn-sm">ปฏิเสธ</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">ไม่มีคำขอลงทะเบียนที่รอการอนุมัติในขณะนี้</p>
+        {% endif %}
+        <div class="mt-4">
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">กลับแดชบอร์ด</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

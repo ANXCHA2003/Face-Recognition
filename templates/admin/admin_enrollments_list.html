@@ -1,0 +1,81 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}จัดการการลงทะเบียน{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="table-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0" style="color: #1f2937; font-weight: 700;">
+                <i class="fas fa-user-check me-2"></i>
+                จัดการการลงทะเบียน
+            </h3>
+            <a href="{{ url_for('admin_add_enrollment') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>ลงทะเบียนด้วยตนเอง
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle" id="enrollmentsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>รหัสนักศึกษา</th>
+                        <th>ชื่อนักศึกษา</th>
+                        <th>รหัสวิชา</th>
+                        <th>ชื่อวิชา</th>
+                        <th>สถานะ</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enrollment in enrollments %}
+                    <tr>
+                        <td>{{ enrollment.student_public_id }}</td>
+                        <td>{{ enrollment.student_name }}</td>
+                        <td>{{ enrollment.course_code }}</td>
+                        <td>{{ enrollment.course_name }}</td>
+                        <td>
+                            {% if enrollment.status == 'approved' %}
+                            <span class="badge bg-success">อนุมัติแล้ว</span>
+                            {% elif enrollment.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">รออนุมัติ</span>
+                            {% elif enrollment.status == 'rejected' %}
+                            <span class="badge bg-danger">ถูกปฏิเสธ</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ enrollment.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if enrollment.status == 'pending' %}
+                            <form method="post" action="{{ url_for('admin_manage_enrollment') }}"
+                                style="display:inline;">
+                                <input type="hidden" name="enrollment_id" value="{{ enrollment.id }}">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn btn-success btn-sm">อนุมัติ</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin_manage_enrollment') }}"
+                                style="display:inline;">
+                                <input type="hidden" name="enrollment_id" value="{{ enrollment.id }}">
+                                <input type="hidden" name="action" value="reject">
+                                <button type="submit" class="btn btn-warning btn-sm text-dark">ปฏิเสธ</button>
+                            </form>
+                            {% endif %}
+                            <form method="post" action="{{ url_for('admin_manage_enrollment') }}"
+                                style="display:inline;"
+                                onsubmit="return confirm('คุณต้องการลบการลงทะเบียนของ {{ enrollment.student_name }} ในวิชา {{ enrollment.course_name }} ใช่หรือไม่?');">
+                                <input type="hidden" name="enrollment_id" value="{{ enrollment.id }}">
+                                <input type="hidden" name="action" value="delete">
+                                <button type="submit" class="btn btn-danger btn-sm">ลบ</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center">ไม่มีข้อมูลการลงทะเบียน</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

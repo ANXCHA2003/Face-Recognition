@@ -1,0 +1,77 @@
+{% extends "teacher/base_teacher.html" %}
+
+{% block title %}รายวิชาของฉัน{% endblock %}
+
+{% block style %}
+<style>
+    .page-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2.5rem;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .table {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+
+    thead.table-light {
+        background-color: #e7f1ff;
+        /* A light blue for teacher theme */
+    }
+
+    .btn-action {
+        margin-right: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold mb-0">รายวิชาของฉัน</h3>
+            <a href="{{ url_for('teacher_add_course') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i> เพิ่มรายวิชา
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>รหัสวิชา</th>
+                        <th>ชื่อวิชา</th>
+                        <th>วัน</th>
+                        <th>เวลา</th>
+                        <th>เวลาสาย (นาที)</th>
+                        <th class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>{{ course.course_code }}</td>
+                        <td>{{ course.course_name }}</td>
+                        <td>{{ course.day_of_week or 'N/A' }}</td>
+                        <td>{{ course.start_time or 'N/A' }} - {{ course.end_time or 'N/A' }}</td>
+                        <td>{{ course.get('late_minutes', 30) }}</td>
+                        <td class="text-center">
+                            <a href="{{ url_for('teacher_view_attendance', course_id=course.id) }}"
+                                class="btn btn-info btn-sm btn-action text-white">ดูการเข้าเรียน</a>
+                            <a href="{{ url_for('teacher_edit_course', course_id=course.id) }}"
+                                class="btn btn-warning btn-sm btn-action text-white">แก้ไข</a>
+                            <form method="POST" action="{{ url_for('teacher_delete_course', course_id=course.id) }}"
+                                style="display:inline;"
+                                onsubmit="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรายวิชานี้?');">
+                                <button type="submit" class="btn btn-danger btn-sm btn-action">ลบ</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

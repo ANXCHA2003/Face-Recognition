@@ -1,0 +1,103 @@
+/* พื้นหลังและฟอนต์ของแอดมิน */
+body {
+    background: linear-gradient(to right, #ffe6f0, #e6f7ff);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+/* คอนเทนเนอร์หลัก */
+.container-main {
+    margin-top: 3rem;
+    margin-bottom: 2rem;
+}
+
+/* หัวเรื่องหลัก */
+h3 {
+    color: #ff66a3;
+    font-weight: 700;
+}
+
+/* ปุ่มหลักสีชมพู */
+.btn-custom-primary {
+    background-color: #ff66a3;
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-custom-primary:hover {
+    background-color: #ff3385;
+}
+
+/* ปุ่มแก้ไข (สีเหลือง) */
+.btn-custom-warning {
+    background-color: #ffc107;
+    color: #343a40;
+    border: none;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-custom-warning:hover {
+    background-color: #e0a800;
+}
+
+/* ปุ่มลบ (สีแดง) */
+.btn-custom-danger {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    font-weight: 600;
+    border-radius: 8px;
+    margin-left: 5px;
+}
+
+.btn-custom-danger:hover {
+    background-color: #c82333;
+}
+
+/* ปุ่ม info (ใช้ Bootstrap สีฟ้าอ่อน) */
+.btn-info {
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+/* ตารางนักศึกษา */
+table.table {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    background-color: white;
+}
+
+thead.table-light {
+    background-color: #fff0f6;
+}
+
+tbody tr:hover {
+    background-color: #f7e6f0;
+}
+
+/* สถานะใบหน้า */
+.face-registered {
+    color: green;
+    font-weight: 600;
+}
+
+.face-not-registered {
+    color: red;
+    font-weight: 600;
+}
+
+/* ปุ่มรวมด้านบน */
+.btn-container .btn {
+    min-width: 160px;
+}
+
+/* Flash message (ถ้าคุณใช้ระบบของ Flask) */
+.alert {
+    margin-top: 15px;
+    border-radius: 8px;
+}

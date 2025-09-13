@@ -1,0 +1,75 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}จัดการคำขอลาทั้งหมด{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="table-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0" style="color: #1f2937; font-weight: 700;">
+                <i class="fas fa-calendar-times me-2"></i> จัดการคำขอลาทั้งหมด
+            </h3>
+        </div>
+        <div class="card-body">
+            {% if requests %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>นักศึกษา</th>
+                            <th>รายวิชา</th>
+                            <th>วันที่ขอลา</th>
+                            <th>เหตุผล</th>
+                            <th>ไฟล์แนบ</th>
+                            <th class="text-center">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td>{{ req.student_name }} ({{ req.student_public_id }})</td>
+                            <td>{{ req.course_name }}</td>
+                            <td>{{ req.leave_date }}</td>
+                            <td>{{ req.reason }}</td>
+                            <td>
+                                {% if req.attachment_url %}
+                                <a href="{{ req.attachment_url }}" target="_blank"
+                                    class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-paperclip"></i> ดูไฟล์
+                                </a>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <form action="{{ url_for('admin_manage_leave_request') }}" method="POST"
+                                    class="d-inline">
+                                    <input type="hidden" name="request_id" value="{{ req.id }}">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="fas fa-check"></i> อนุมัติ
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('admin_manage_leave_request') }}" method="POST"
+                                    class="d-inline">
+                                    <input type="hidden" name="request_id" value="{{ req.id }}">
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-times"></i> ปฏิเสธ
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle me-2"></i> ไม่มีคำขอลาที่รอดำเนินการในระบบ
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

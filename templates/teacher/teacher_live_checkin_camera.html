@@ -1,0 +1,253 @@
+{% extends "teacher/base_teacher.html" %}
+
+{% block title %}เช็คชื่อสด - {{ course.course_name }}{% endblock %}
+
+{% block head %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/teacher_live_checkin.js') }}" defer></script>
+<style>
+    /* --- General Layout & Styling --- */
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 150px);
+        /* Adjust based on navbar/footer height */
+    }
+
+    /* --- Camera View Styling --- */
+    #video-card-body {
+        position: relative;
+        padding: 0;
+        min-height: 480px;
+        /* Ensure a minimum height */
+    }
+
+    #loader {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+        z-index: 10;
+        border-radius: 0.375rem;
+    }
+
+    #video-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background-color: #000;
+        border-radius: 0.375rem;
+        overflow: hidden;
+    }
+
+    #video,
+    #overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+        /* Mirror the video */
+    }
+
+    #overlay {
+        transform: scaleX(1);
+        /* Do not mirror the canvas overlay */
+    }
+
+    #message-container {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        z-index: 5;
+    }
+
+    #event-log-container {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        z-index: 5;
+    }
+
+    #roster-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .roster-card-body {
+        max-height: calc(100vh - 250px);
+        /* Make it scrollable */
+        overflow-y: auto;
+    }
+
+    .list-group-item {
+        transition: background-color 0.3s ease-in-out;
+        border-left-width: 5px;
+        border-left-style: solid;
+        border-color: #6c757d;
+        /* Default: secondary/gray */
+    }
+
+    .list-group-item.status-present {
+        border-color: #198754;
+        /* Success: green */
+        background-color: #e8f5e9;
+    }
+
+    .list-group-item.status-already_checked_in {
+        border-color: #0dcaf0;
+        /* Info: cyan */
+        background-color: #e7f8fc;
+    }
+
+    .status-badge {
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .check-in-time {
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+
+    .manual-checkin-btn {
+        padding: 0.1rem 0.4rem;
+        font-size: 0.75rem;
+        margin-left: 8px;
+    }
+
+    #event-log {
+        max-height: 100px;
+        overflow-y: auto;
+        font-size: 0.85rem;
+        background-color: rgba(0, 0, 0, 0.5);
+        color: white;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+    }
+
+    /* --- Animation for newly checked-in student --- */
+    @keyframes flash-success {
+        0% {
+            background-color: #e8f5e9;
+        }
+
+        /* Default present color */
+        50% {
+            background-color: #a5d6a7;
+        }
+
+        /* A brighter green */
+        100% {
+            background-color: #e8f5e9;
+        }
+    }
+
+    .list-group-item.just-checked-in {
+        animation: flash-success 1s ease-in-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-camera me-2"></i>เช็คชื่อสด: {{ course.course_code }} - {{ course.course_name }}
+        </h1>
+        <a href="{{ url_for('teacher_attendance_reports') }}" class="btn btn-sm btn-outline-primary shadow-sm">
+            <i class="fas fa-chart-bar fa-sm text-primary-50"></i> ดูรายงาน
+        </a>
+    </div>
+
+    <div id="live-checkin-container" class="row" data-total-students="{{ all_enrolled_students|length }}"
+        data-course-id="{{ course.id }}" data-firebase-config='{{ firebase_config | tojson }}'
+        data-student-roster='{{ all_enrolled_students | tojson }}'>
+        <!-- Camera View Column -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">มุมมองกล้อง</h6>
+                    <div id="camera-controls">
+                        <button id="start-camera-btn" class="btn btn-success btn-sm" style="display: none;">
+                            <i class="fas fa-play me-1"></i> ลองอีกครั้ง
+                        </button>
+                        <button id="stop-camera-btn" class="btn btn-danger btn-sm" style="display: none;">
+                            <i class="fas fa-stop me-1"></i> หยุดกล้อง
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="video-card-body">
+                    <div id="loader">
+                        <div class="spinner-border text-light mb-3" style="width: 3rem; height: 3rem;" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="h5">กำลังเปิดกล้อง...</p>
+                        <small>ระบบกำลังเริ่มการเช็คชื่อสดอัตโนมัติ</small>
+                    </div>
+                    <div id="video-container" style="display: none;">
+                        <video id="video" autoplay muted playsinline></video>
+                        <canvas id="overlay"></canvas>
+                        <div id="event-log-container">
+                            <ul id="event-log" class="list-unstyled"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Roster Column -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow h-100" id="roster-card">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">รายชื่อนักศึกษา</h6>
+                    <span class="badge bg-primary rounded-pill" id="roster-counter">
+                        0 / {{ all_enrolled_students|length }}
+                    </span>
+                </div>
+                <div class="card-body roster-card-body p-2">
+                    {% if all_enrolled_students %}
+                    <ul class="list-group list-group-flush">
+                        {% for student in all_enrolled_students %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center"
+                            id="roster-item-{{ student.student_id }}" data-studentid="{{ student.student_id }}">
+                            <div>
+                                <div class="font-weight-bold">{{ student.name }}</div>
+                                <div class="small text-gray-500">{{ student.student_id }}</div>
+                                <div class="check-in-time" id="time-{{ student.student_id }}"></div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge rounded-pill bg-secondary status-badge"
+                                    id="status-badge-{{ student.student_id }}">รอเช็คชื่อ</span>
+                                <button class="btn btn-sm btn-outline-success manual-checkin-btn"
+                                    id="manual-btn-{{ student.student_id }}">เช็คชื่อ</button>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="alert alert-warning m-3 text-center">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        ไม่มีนักศึกษาลงทะเบียนในรายวิชานี้
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

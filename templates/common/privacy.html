@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}นโยบายความเป็นส่วนตัว{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f9fafb;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .content-container {
+        max-width: 800px;
+        margin: 4rem auto;
+        background: white;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    h1 {
+        color: #1f2937;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    p {
+        color: #4b5563;
+        line-height: 1.8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content-container">
+        <h1>นโยบายความเป็นส่วนตัว</h1>
+        <p>
+            (นี่คือเนื้อหาตัวอย่าง) เราให้ความสำคัญกับความเป็นส่วนตัวของคุณ
+            นโยบายความเป็นส่วนตัวนี้อธิบายถึงข้อมูลที่เราเก็บรวบรวมและวิธีการใช้งานข้อมูลเหล่านั้น
+        </p>
+        <p>
+            <strong>ข้อมูลที่เรารวบรวม:</strong> เรารวบรวมข้อมูลที่คุณให้มาโดยตรง เช่น ชื่อ, รหัสนักศึกษา,
+            และข้อมูลใบหน้า (face descriptor) สำหรับการยืนยันตัวตนในการเช็คชื่อ
+        </p>
+        <p>
+            <strong>การใช้ข้อมูล:</strong> ข้อมูลของคุณจะถูกใช้เพื่อวัตถุประสงค์ในการจัดการระบบเช็คชื่อ, การยืนยันตัวตน,
+            และการออกรายงานการเข้าเรียนเท่านั้น
+            เราจะไม่แบ่งปันข้อมูลส่วนบุคคลของคุณกับบุคคลภายนอกโดยไม่ได้รับความยินยอมจากคุณ
+        </p>
+        <div class="text-center mt-4">
+            <a href="javascript:history.back()" class="btn btn-secondary">กลับไปหน้าก่อนหน้า</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

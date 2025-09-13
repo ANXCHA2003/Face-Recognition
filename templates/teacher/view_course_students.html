@@ -1,0 +1,95 @@
+{% extends "teacher/base_teacher.html" %}
+
+{% block title %}รายชื่อนักศึกษา - {{ course.course_name_th }}{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .attendance-form {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .attendance-form .form-check {
+        margin-bottom: 0;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <a href="{{ url_for('teacher_manage_courses') }}" class="btn btn-outline-secondary mb-3">&larr;
+        กลับไปหน้ารายวิชา</a>
+
+    <h2 class="mb-1">{{ course.course_name_th }}</h2>
+    <p class="text-muted mb-4">รหัสวิชา: {{ course.course_id }}</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">ประวัติการเข้าเรียน วันที่ {{ today }}</h4>
+        </div>
+        <div class="card-body p-0">
+            {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="pl-4">#</th>
+                            <th scope="col">รหัสนักศึกษา</th>
+                            <th scope="col">ชื่อ-นามสกุล</th>
+                            <th scope="col">สถานะการเข้าเรียน</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td class="pl-4">{{ loop.index }}</td>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>
+                                <form action="{{ url_for('teacher_add_attendance', course_id=course.id) }}"
+                                    method="POST" class="attendance-form">
+                                    <input type="hidden" name="student_id" value="{{ student.id }}">
+                                    <input type="hidden" name="date" value="{{ today }}">
+                                    {% for status in ['มาเรียน', 'ขาดเรียน', 'มาสาย', 'ลา'] %}
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="status"
+                                            id="{{ status }}-{{ student.id }}" value="{{ status }}" {% if
+                                            attendance_map.get(student.id)==status %}checked{% endif %}
+                                            onchange="this.form.submit()" required>
+                                        <label class="form-check-label" for="{{ status }}-{{ student.id }}">{{ status
+                                            }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted p-4">ยังไม่มีนักศึกษาลงทะเบียนในรายวิชานี้</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

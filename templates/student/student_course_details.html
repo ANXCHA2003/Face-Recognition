@@ -1,0 +1,83 @@
+{% extends "student/base_student.html" %}
+
+{% block title %}รายละเอียดวิชา - {{ course.course_name }}{% endblock %}
+
+{% block style %}
+<style>
+    .details-card {
+        background-color: white;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    .course-header h3 {
+        color: #1f2937;
+        font-weight: 700;
+    }
+
+    .course-header .badge {
+        font-size: 1rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.5rem 1.5rem;
+        align-items: center;
+        font-size: 1.1rem;
+    }
+
+    .info-grid i {
+        color: #667eea;
+    }
+
+    .classmates-list .list-group-item {
+        border-left: 4px solid #c7d2fe;
+        background-color: #f5f3ff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="details-card">
+    <div class="d-flex justify-content-between align-items-start mb-4 course-header">
+        <div>
+            <h3>{{ course.course_name }}</h3>
+            <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">{{ course.course_code }}</span>
+        </div>
+        <a href="{{ url_for('student_view_my_schedule') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>กลับไปตารางเรียน
+        </a>
+    </div>
+
+    <div class="info-grid mb-5">
+        <i class="fas fa-chalkboard-teacher fa-fw"></i>
+        <div><strong>อาจารย์ผู้สอน:</strong> {{ course.teacher_name }}</div>
+        
+        <i class="fas fa-calendar-day fa-fw"></i>
+        <div><strong>วัน:</strong> {{ course.day_of_week or 'ไม่ระบุ' }}</div>
+
+        <i class="fas fa-clock fa-fw"></i>
+        <div><strong>เวลา:</strong> {{ course.start_time or 'N/A' }} - {{ course.end_time or 'N/A' }}</div>
+    </div>
+
+    <h4 class="mb-3"><i class="fas fa-users me-2"></i>เพื่อนร่วมชั้นเรียน ({{ classmates|length }} คน)</h4>
+    
+    {% if classmates %}
+    <div class="list-group classmates-list">
+        {% for student in classmates %}
+        <div class="list-group-item d-flex align-items-center">
+            <i class="fas fa-user-circle fa-lg me-3 text-secondary"></i>
+            <span>{{ student.name }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-light text-center">
+        คุณเป็นนักศึกษาคนเดียวในรายวิชานี้
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

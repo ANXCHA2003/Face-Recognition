@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ประวัติการเข้าเรียน: {{ course.course_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #e6f7ff, #ffe6f0);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: #007bff;
+            /* สีน้ำเงินสำหรับอาจารย์ */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff !important;
+        }
+
+        .navbar .btn-outline-light {
+            font-weight: 600;
+            border-radius: 50px;
+            padding: 0.375rem 1.25rem;
+            color: #fff;
+            border-color: #fff;
+        }
+
+        .navbar .btn-outline-light:hover {
+            background-color: #fff;
+            color: #007bff;
+        }
+
+        .container-main {
+            flex-grow: 1;
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        h3 {
+            color: #007bff;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        table.table {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background-color: white;
+        }
+
+        thead.table-light {
+            background-color: #e0f2ff;
+            /* Light blue for teacher theme */
+        }
+
+        tbody tr:hover {
+            background-color: #f0f8ff;
+        }
+
+        .btn-custom-edit {
+            background-color: #ffc107;
+            /* Yellow for edit */
+            color: #343a40;
+            border: none;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-custom-edit:hover {
+            background-color: #e0a800;
+        }
+
+        .status-present {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        /* Green */
+        .status-absent {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        /* Red */
+        .status-pending {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        /* Yellow */
+        .alert {
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .btn-status-update {
+            font-size: 0.85rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 5px;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('teacher_dashboard') }}">แดชบอร์ดอาจารย์</a>
+            <div class="ms-auto">
+                <span class="navbar-text text-white me-3">
+                    สวัสดีอาจารย์ <strong class="text-warning">{{ name }}</strong>!
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light">ออกจากระบบ</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container container-main">
+        {# แสดง Flash messages #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('teacher_save_attendance', course_id=course.id) }}">
+            <input type="hidden" name="date" value="{{ selected_date }}">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0">ประวัติการเข้าเรียน: {{ course.course_name }} ({{ course.course_code }})</h3>
+                <button type="submit" class="btn btn-primary"><i
+                        class="fas fa-save me-2"></i>บันทึกการเปลี่ยนแปลง</button>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+                <div class="col-md-3">
+                    <label for="date-selector" class="form-label">เลือกวันที่เพื่อจัดการ:</label>
+                    <input type="date" id="date-selector" class="form-control" value="{{ selected_date }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="time-input" class="form-label">ระบุเวลา (สำหรับบันทึกใหม่):</label>
+                    <input type="time" id="time-input" name="attendance_time" class="form-control"
+                        value="{{ now_time }}">
+                </div>
+                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                    <button id="mark-absent-btn" class="btn btn-outline-danger"><i class="fas fa-user-clock me-2"></i>
+                        สิ้นสุดการเรียนและบันทึกคนขาด</button>
+                </div>
+            </div>
+
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>รหัสนักศึกษา</th>
+                        <th>ชื่อ</th>
+                        <th>จัดการสถานะ</th>
+                        <th>ประวัติทั้งหมด</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students_with_attendance %}
+                    <tr id="student-row-{{ student.student_id }}">
+                        <td>{{ student.student_id }}</td>
+                        <td>{{ student.name }}</td>
+                        <td>
+                            <input type="hidden" name="student_internal_id" value="{{ student.student_internal_id }}">
+                            <div class="btn-group" role="group" aria-label="Attendance status for {{ student.name }}">
+                                <input type="radio" class="btn-check" name="status_{{ student.student_internal_id }}"
+                                    id="present_{{ student.student_internal_id }}" value="Present" autocomplete="off" {%
+                                    if student.status_for_date=='Present' %}checked{% endif %}>
+                                <label class="btn btn-outline-success"
+                                    for="present_{{ student.student_internal_id }}">มาเรียน</label>
+
+                                <input type="radio" class="btn-check" name="status_{{ student.student_internal_id }}"
+                                    id="late_{{ student.student_internal_id }}" value="Late" autocomplete="off" {% if
+                                    student.status_for_date=='Late' %}checked{% endif %}>
+                                <label class="btn btn-outline-warning"
+                                    for="late_{{ student.student_internal_id }}">สาย</label>
+
+                                <input type="radio" class="btn-check" name="status_{{ student.student_internal_id }}"
+                                    id="absent_{{ student.student_internal_id }}" value="Absent" autocomplete="off" {%
+                                    if student.status_for_date=='Absent' %}checked{% endif %}>
+                                <label class="btn btn-outline-danger"
+                                    for="absent_{{ student.student_internal_id }}">ขาด</label>
+
+                                <input type="radio" class="btn-check" name="status_{{ student.student_internal_id }}"
+                                    id="excused_{{ student.student_internal_id }}" value="Excused" autocomplete="off" {%
+                                    if student.status_for_date=='Excused' %}checked{% endif %}>
+                                <label class="btn btn-outline-info"
+                                    for="excused_{{ student.student_internal_id }}">ลา</label>
+                            </div>
+                        </td>
+                        <td>
+                            {# Link to view full historical attendance for this student in this course #}
+                            {# This would require a new route/page for student-specific attendance history for a course
+                            #}
+                            <a href="#" class="btn btn-secondary btn-sm" disabled>ดูประวัติ</a>
+                            {# For now, this link is disabled as we don't have a specific page for it yet #}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">ไม่มีข้อมูลนักศึกษาในวิชานี้</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </form>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // แก้ไขตรงนี้: ใช้ | tojson เพื่อให้แน่ใจว่าค่าถูกเรนเดอร์เป็น JSON ที่ถูกต้องสำหรับ JavaScript
+        const courseId = {{ course.id | tojson }};
+        const selectedDate = {{ selected_date | tojson }}; // Date passed from Flask
+
+        // Custom flash message function
+        function flashMessage(message, category) {
+            const container = document.querySelector('.container-main'); // Use main container for flash messages
+            let flashContainer = document.getElementById('flash-container');
+            if (!flashContainer) {
+                flashContainer = document.createElement('div');
+                flashContainer.id = 'flash-container';
+                container.prepend(flashContainer);
+            }
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${category} fade show`;
+            alertDiv.setAttribute('role', 'alert');
+            alertDiv.innerText = message;
+            flashContainer.prepend(alertDiv);
+            setTimeout(() => {
+                const bsAlert = bootstrap.Alert.getOrCreateInstance(alertDiv);
+                bsAlert.close();
+            }, 5000);
+        }
+
+        // Handle date selection change
+        const dateSelector = document.getElementById('date-selector');
+        dateSelector.addEventListener('change', function () {
+            const newDate = this.value;
+            // Reload the page with the new date as a query parameter
+            window.location.href = `{{ url_for('teacher_view_attendance', course_id=course.id) }}?date=${newDate}`;
+        });
+
+        // Handle Mark Absentees button
+        const markAbsentBtn = document.getElementById('mark-absent-btn');
+        if (markAbsentBtn) {
+            markAbsentBtn.addEventListener('click', async () => {
+                if (!confirm(`คุณต้องการสิ้นสุดการเรียนของวันที่ ${selectedDate} และบันทึกนักศึกษาที่เหลือเป็น "ขาดเรียน" ทั้งหมดใช่หรือไม่?`)) {
+                    return;
+                }
+                markAbsentBtn.disabled = true;
+                markAbsentBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> กำลังบันทึก...';
+                try {
+                    const response = await fetch('/api/teacher/mark_absentees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course_id: courseId, date: selectedDate }) });
+                    const data = await response.json();
+                    flashMessage(data.message, data.success ? 'success' : 'danger');
+                    if (data.success) { setTimeout(() => { window.location.reload(); }, 2000); }
+                } catch (error) {
+                    flashMessage('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์', 'danger');
+                } finally {
+                    markAbsentBtn.disabled = false;
+                    markAbsentBtn.innerHTML = '<i class="fas fa-user-clock me-2"></i> สิ้นสุดการเรียนและบันทึกคนขาด';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

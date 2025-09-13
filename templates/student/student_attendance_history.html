@@ -1,0 +1,83 @@
+{% extends "student/base_student.html" %}
+
+{% block title %}ประวัติการเข้าเรียนของฉัน{% endblock %}
+
+{% block style %}
+<style>
+    .page-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2.5rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    h2 {
+        color: #667eea;
+        /* Match primary theme color */
+        font-weight: 700;
+    }
+
+    .table {
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+    }
+
+    thead.table-light {
+        background-color: #f3f4f6;
+        /* A more neutral light gray */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <h2 class="mb-4 text-center">
+        <i class="fas fa-history me-2"></i> ประวัติการเข้าเรียนของฉัน
+    </h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>วันที่</th>
+                    <th>เวลา</th>
+                    <th>รหัสวิชา</th>
+                    <th>ชื่อวิชา</th>
+                    <th>สถานะ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendance_records %}
+                <tr>
+                    <td>{{ record.date }}</td>
+                    <td>{{ record.time }}</td>
+                    <td>{{ record.course_code }}</td>
+                    <td>{{ record.course_name }}</td>
+                    <td>{{ record.status }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">ยังไม่มีข้อมูลการเข้าเรียน</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="text-center mt-4">
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>
+            กลับสู่แดชบอร์ด</a>
+    </div>
+</div>
+{% endblock %}

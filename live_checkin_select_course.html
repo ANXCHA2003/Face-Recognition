@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}เลือกรายวิชา{% endblock %}
+{% block content %}
+<style>
+    .course-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .course-list li {
+        margin-bottom: 1rem;
+    }
+
+    .course-list a {
+        display: block;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        text-decoration: none;
+        color: #212529;
+    }
+
+    .course-list .course-name {
+        font-weight: bold;
+    }
+
+    .course-list .course-id {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+</style>
+<h2>เลือกรายวิชาเพื่อเริ่มเช็คชื่อ</h2>
+{% if courses %}
+<ul class="course-list">
+    {% for course in courses %}
+    <li>
+        <a href="{{ url_for('live_checkin_camera', course_id=course.id) }}">
+            <div class="course-name">{{ course.course_name }} ({{ course.course_code }})</div>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>ไม่พบรายวิชาที่คุณสอน</p>
+{% endif %}
+{% endblock %}

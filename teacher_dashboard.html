@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}หน้าหลักอาจารย์{% endblock %}
+{% block content %}
+<style>
+    .dashboard-actions a {
+        display: block;
+        background-color: #007bff;
+        color: white;
+        padding: 1rem;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+</style>
+<div class="dashboard-welcome">
+    <h2>สวัสดี, {{ teacher_name }}!</h2>
+    <p>ยินดีต้อนรับสู่ระบบเช็คชื่อด้วยใบหน้า</p>
+</div>
+<div class="dashboard-actions">
+    <a href="{{ url_for('live_checkin_select_course') }}">เช็คชื่อสดด้วยกล้อง</a>
+</div>
+{% endblock %}

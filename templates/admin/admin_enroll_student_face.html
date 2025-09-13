@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงทะเบียนใบหน้าให้นักศึกษา</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #e6f7ff, #ffe6f0);
+            /* ธีมแอดมิน */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background-color: #ff66a3;
+            /* สี Navbar แอดมิน */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff !important;
+        }
+
+        .navbar .btn-outline-light {
+            font-weight: 600;
+            border-radius: 50px;
+            padding: 0.375rem 1.25rem;
+            color: #fff;
+            border-color: #fff;
+        }
+
+        .navbar .btn-outline-light:hover {
+            background-color: #fff;
+            color: #ff66a3;
+        }
+
+        .container-main {
+            flex-grow: 1;
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: none;
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+            /* เพิ่มขนาดเพื่อรองรับ UI ที่ซับซ้อนขึ้น */
+        }
+
+        h2 {
+            color: #ff66a3;
+            /* สีหัวข้อแอดมิน */
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .enrollment-method-selector {
+            margin-bottom: 20px;
+        }
+
+        .video-section,
+        .image-upload-section {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+
+        #videoContainer,
+        #imageContainer {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto 20px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        video,
+        img#uploadedImage {
+            width: 100%;
+            height: auto;
+            display: block;
+            transform: scaleX(-1);
+            /* Flip horizontally for mirror effect for video */
+        }
+
+        img#uploadedImage {
+            transform: none;
+            /* Do not flip uploaded image */
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+            /* Flip horizontally for mirror effect for canvas over video */
+        }
+
+        .image-upload-section canvas {
+            transform: none;
+            /* Do not flip canvas over image */
+        }
+
+        #statusMessage {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .btn-enroll {
+            background-color: #28a745;
+            /* Green for enroll */
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-enroll:hover {
+            background-color: #218838;
+        }
+
+        .btn-back {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-back:hover {
+            background-color: #5a6268;
+        }
+
+        .alert {
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+    </style>
+    <!-- Face-API.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}">แดชบอร์ดแอดมิน</a>
+            <div class="ms-auto">
+                <span class="navbar-text text-white me-3">
+                    สวัสดีแอดมิน <strong class="text-warning">{{ name }}</strong>!
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light">ออกจากระบบ</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container container-main">
+        <div id="flash-container"> {# Container for JS flash messages #} </div>
+        <div class="card">
+            <h2>ลงทะเบียนใบหน้าให้นักศึกษา: {{ student.name }} ({{ student.student_id }})</h2>
+            <p>เลือกวิธีการลงทะเบียนใบหน้า (กล้องสด หรือ อัปโหลดภาพ)</p>
+
+            <div class="enrollment-method-selector d-flex justify-content-center gap-3">
+                <button id="useCameraBtn" class="btn btn-primary">ใช้กล้องสด</button>
+                <button id="useImageBtn" class="btn btn-info">อัปโหลดไฟล์ภาพ</button>
+            </div>
+
+            {# Live Camera Section #}
+            <div id="cameraSection" class="video-section" style="display: none;">
+                <h4>ลงทะเบียนด้วยกล้องสด</h4>
+                <p>กรุณาวางใบหน้าของนักศึกษาให้อยู่ในกรอบสี่เหลี่ยมสีเขียว</p>
+                <div id="videoContainer">
+                    <video id="video" width="640" height="480" autoplay muted></video>
+                    <canvas id="overlayCanvasVideo"></canvas>
+                </div>
+                <div id="statusMessageCamera" class="mt-4 text-info">กำลังโหลดโมเดล...</div>
+                <button id="enrollButtonCamera" class="btn btn-enroll w-100 mt-3" disabled>บันทึกใบหน้าจากกล้อง</button>
+            </div>
+
+            {# Image Upload Section #}
+            <div id="imageSection" class="image-upload-section" style="display: none;">
+                <h4>ลงทะเบียนด้วยไฟล์ภาพ</h4>
+                <p>อัปโหลดไฟล์ภาพที่มีใบหน้าของนักศึกษา (JPG, PNG)</p>
+                <input type="file" id="imageUpload" accept="image/jpeg, image/png" class="form-control mb-3">
+                <div id="imageContainer" style="display: none;">
+                    <img id="uploadedImage" style="max-width: 100%; height: auto;">
+                    <canvas id="overlayCanvasImage"></canvas>
+                </div>
+                <div id="statusMessageImage" class="mt-4 text-info">กรุณาอัปโหลดภาพ</div>
+                <button id="enrollButtonImage" class="btn btn-enroll w-100 mt-3" disabled>บันทึกใบหน้าจากภาพ</button>
+            </div>
+
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-back w-100 mt-2">กลับแดชบอร์ดแอดมิน</a>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const studentInternalId = JSON.parse('{{ student.id | tojson }}');
+        const video = document.getElementById('video');
+        const overlayCanvasVideo = document.getElementById('overlayCanvasVideo');
+        const statusMessageCamera = document.getElementById('statusMessageCamera');
+        const enrollButtonCamera = document.getElementById('enrollButtonCamera');
+
+        const imageUpload = document.getElementById('imageUpload');
+        const uploadedImage = document.getElementById('uploadedImage');
+        const overlayCanvasImage = document.getElementById('overlayCanvasImage');
+        const statusMessageImage = document.getElementById('statusMessageImage');
+        const enrollButtonImage = document.getElementById('enrollButtonImage');
+
+        const useCameraBtn = document.getElementById('useCameraBtn');
+        const useImageBtn = document.getElementById('useImageBtn');
+        const cameraSection = document.getElementById('cameraSection');
+        const imageSection = document.getElementById('imageSection');
+        const imageContainer = document.getElementById('imageContainer');
+
+        let currentFaceDescriptor = null;
+        let videoStream = null;
+        let detectionInterval = null;
+
+        // --- UI Section Switching ---
+        function showSection(sectionId) {
+            cameraSection.style.display = 'none';
+            imageSection.style.display = 'none';
+            stopVideo(); // Always stop camera when switching sections
+
+            if (sectionId === 'camera') {
+                cameraSection.style.display = 'block';
+                loadModelsAndStartCamera();
+            } else if (sectionId === 'image') {
+                imageSection.style.display = 'block';
+                loadModelsForImage();
+            }
+        }
+
+        useCameraBtn.addEventListener('click', () => showSection('camera'));
+        useImageBtn.addEventListener('click', () => showSection('image'));
+
+        // --- Face-API.js Model Loading ---
+        async function loadModels() {
+            try {
+                await Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri('/static/models'),
+                    faceapi.nets.faceLandmark68Net.loadFromUri('/static/models'),
+                    faceapi.nets.faceRecognitionNet.loadFromUri('/static/models')
+                ]);
+                return true; // Models loaded successfully
+            } catch (err) {
+                console.error("Error loading models:", err);
+                flashMessage("เกิดข้อผิดพลาดในการโหลดโมเดล: " + err.message, 'danger');
+                statusMessageCamera.innerText = "เกิดข้อผิดพลาดในการโหลดโมเดล: " + err.message;
+                statusMessageCamera.classList.add('text-danger');
+                statusMessageImage.innerText = "เกิดข้อผิดพลาดในการโหลดโมเดล: " + err.message;
+                statusMessageImage.classList.add('text-danger');
+                return false; // Models failed to load
+            }
+        }
+
+        // --- Camera Enrollment Logic ---
+        async function loadModelsAndStartCamera() {
+            statusMessageCamera.innerText = "กำลังโหลดโมเดล...";
+            const modelsLoaded = await loadModels();
+            if (!modelsLoaded) return;
+
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = videoStream;
+                statusMessageCamera.innerText = "กำลังรอใบหน้า...";
+                statusMessageCamera.classList.remove('text-danger');
+                statusMessageCamera.classList.add('text-info');
+            } catch (err) {
+                console.error("Error accessing webcam:", err);
+                statusMessageCamera.innerText = "ไม่สามารถเข้าถึงกล้องได้: " + err.message + ". โปรดอนุญาตการเข้าถึงกล้อง.";
+                statusMessageCamera.classList.remove('text-info');
+                statusMessageCamera.classList.add('text-danger');
+                flashMessage("ไม่สามารถเข้าถึงกล้องได้ โปรดตรวจสอบการอนุญาต", "danger");
+                return;
+            }
+
+            video.addEventListener('play', () => {
+                const displaySize = { width: video.videoWidth, height: video.videoHeight };
+                faceapi.matchDimensions(overlayCanvasVideo, displaySize);
+
+                if (detectionInterval) clearInterval(detectionInterval); // Clear previous interval
+                detectionInterval = setInterval(async () => {
+                    const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions())
+                        .withFaceLandmarks()
+                        .withFaceDescriptors();
+                    const resizedDetections = faceapi.resizeResults(detections, displaySize);
+
+                    overlayCanvasVideo.getContext('2d').clearRect(0, 0, overlayCanvasVideo.width, overlayCanvasVideo.height);
+                    // Custom drawing to set box color
+                    resizedDetections.forEach(detection => {
+                        const box = detection.detection.box;
+                        const drawBox = new faceapi.draw.DrawBox(box, {
+                            boxColor: '#10b981', // Success Green
+                            lineWidth: 3
+                        });
+                        drawBox.draw(overlayCanvasVideo);
+                    });
+
+                    const faceCount = detections.length;
+                    if (faceCount === 1) {
+                        statusMessageCamera.innerText = "ตรวจพบใบหน้าแล้ว! พร้อมบันทึก";
+                        statusMessageCamera.classList.remove('text-danger', 'text-warning', 'text-info');
+                        statusMessageCamera.classList.add('text-success');
+                        currentFaceDescriptor = detections[0].descriptor;
+                        enrollButtonCamera.disabled = false;
+                    } else if (faceCount > 1) {
+                        statusMessageCamera.innerText = "ตรวจพบหลายใบหน้า กรุณาให้มีเพียงใบหน้าเดียว";
+                        statusMessageCamera.classList.remove('text-success', 'text-info');
+                        statusMessageCamera.classList.add('text-warning');
+                        enrollButtonCamera.disabled = true;
+                        currentFaceDescriptor = null;
+                    } else {
+                        statusMessageCamera.innerText = "กำลังรอใบหน้า...";
+                        statusMessageCamera.classList.remove('text-success', 'text-danger', 'text-warning');
+                        statusMessageCamera.classList.add('text-info');
+                        enrollButtonCamera.disabled = true;
+                        currentFaceDescriptor = null;
+                    }
+                }, 100);
+            });
+        }
+
+        enrollButtonCamera.addEventListener('click', () => enrollFace(currentFaceDescriptor, enrollButtonCamera, statusMessageCamera));
+
+        function stopVideo() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+                detectionInterval = null;
+            }
+            overlayCanvasVideo.getContext('2d').clearRect(0, 0, overlayCanvasVideo.width, overlayCanvasVideo.height);
+            statusMessageCamera.innerText = "กล้องหยุดทำงาน";
+            enrollButtonCamera.disabled = true;
+        }
+
+        // --- Image Upload Enrollment Logic ---
+        async function loadModelsForImage() {
+            statusMessageImage.innerText = "กำลังโหลดโมเดล...";
+            const modelsLoaded = await loadModels();
+            if (!modelsLoaded) return;
+            statusMessageImage.innerText = "โมเดลโหลดสำเร็จแล้ว กรุณาอัปโหลดภาพ";
+            statusMessageImage.classList.remove('text-danger');
+            statusMessageImage.classList.add('text-info');
+        }
+
+        imageUpload.addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            if (!file) {
+                statusMessageImage.innerText = "กรุณาอัปโหลดภาพ";
+                enrollButtonImage.disabled = true;
+                imageContainer.style.display = 'none';
+                return;
+            }
+
+            statusMessageImage.innerText = "กำลังประมวลผลภาพ...";
+            enrollButtonImage.disabled = true;
+            currentFaceDescriptor = null;
+            imageContainer.style.display = 'block';
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                uploadedImage.src = e.target.result;
+                uploadedImage.onload = async () => {
+                    const displaySize = { width: uploadedImage.width, height: uploadedImage.height };
+                    faceapi.matchDimensions(overlayCanvasImage, displaySize);
+
+                    const detections = await faceapi.detectAllFaces(uploadedImage, new faceapi.TinyFaceDetectorOptions())
+                        .withFaceLandmarks()
+                        .withFaceDescriptors();
+                    const resizedDetections = faceapi.resizeResults(detections, displaySize);
+
+                    overlayCanvasImage.getContext('2d').clearRect(0, 0, overlayCanvasImage.width, overlayCanvasImage.height);
+                    // Custom drawing to set box color
+                    resizedDetections.forEach(detection => {
+                        const box = detection.detection.box;
+                        const drawBox = new faceapi.draw.DrawBox(box, {
+                            boxColor: '#10b981', // Success Green
+                            lineWidth: 3
+                        });
+                        drawBox.draw(overlayCanvasImage);
+                    });
+
+                    const faceCount = detections.length;
+                    if (faceCount === 1) {
+                        statusMessageImage.innerText = "ตรวจพบใบหน้าแล้ว! พร้อมบันทึก";
+                        statusMessageImage.classList.remove('text-danger', 'text-warning', 'text-info');
+                        statusMessageImage.classList.add('text-success');
+                        currentFaceDescriptor = detections[0].descriptor;
+                        enrollButtonImage.disabled = false;
+                    } else if (faceCount > 1) {
+                        statusMessageImage.innerText = "ตรวจพบหลายใบหน้า กรุณาให้มีเพียงใบหน้าเดียวในภาพ";
+                        statusMessageImage.classList.remove('text-success', 'text-info');
+                        statusMessageImage.classList.add('text-warning');
+                        enrollButtonImage.disabled = true;
+                        currentFaceDescriptor = null;
+                    } else {
+                        statusMessageImage.innerText = "ไม่พบใบหน้าในภาพ กรุณาอัปโหลดภาพใหม่";
+                        statusMessageImage.classList.remove('text-success', 'text-info', 'text-warning');
+                        statusMessageImage.classList.add('text-danger');
+                        enrollButtonImage.disabled = true;
+                        currentFaceDescriptor = null;
+                    }
+                };
+            };
+            reader.readAsDataURL(file);
+        });
+
+        enrollButtonImage.addEventListener('click', () => enrollFace(currentFaceDescriptor, enrollButtonImage, statusMessageImage));
+
+        // --- Common Enrollment Function ---
+        async function enrollFace(descriptor, buttonElement, statusElement) {
+            if (!descriptor) {
+                flashMessage('ไม่พบใบหน้า หรือตรวจพบหลายใบหน้า กรุณาลองใหม่', 'warning');
+                return;
+            }
+
+            buttonElement.disabled = true;
+            statusElement.innerText = "กำลังบันทึกใบหน้า...";
+            statusElement.classList.remove('text-success', 'text-warning');
+            statusElement.classList.add('text-info');
+
+            try {
+                const response = await fetch('/api/admin_enroll_student_face', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        student_internal_id: studentInternalId,
+                        face_descriptor: Array.from(descriptor)
+                    })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    flashMessage(data.message, 'success');
+                    statusElement.innerText = "บันทึกใบหน้าสำเร็จ!";
+                    statusElement.classList.remove('text-info');
+                    statusElement.classList.add('text-success');
+                } else {
+                    flashMessage(data.message, 'danger');
+                    statusElement.innerText = "บันทึกใบหน้าไม่สำเร็จ: " + data.message;
+                    statusElement.classList.remove('text-info');
+                    statusElement.classList.add('text-danger');
+                }
+            } catch (error) {
+                console.error('Error during face enrollment:', error);
+                flashMessage('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์', 'danger');
+                statusElement.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์';
+                statusElement.classList.add('text-danger');
+            } finally {
+                buttonElement.disabled = false;
+            }
+        }
+
+        // Custom flash message function
+        function flashMessage(message, category) {
+            const container = document.getElementById('flash-container');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${category} fade show`;
+            alertDiv.setAttribute('role', 'alert');
+            alertDiv.innerText = message;
+            container.prepend(alertDiv);
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alertDiv);
+                bsAlert.close();
+            }, 5000);
+        }
+
+        // Stop video stream on page unload
+        window.addEventListener('beforeunload', stopVideo);
+    </script>
+</body>
+
+</html>

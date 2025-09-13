@@ -1,0 +1,76 @@
+{% extends "student/base_student.html" %}
+
+{% block title %}แจ้งลา - {{ course.course_name }}{% endblock %}
+
+{% block style %}
+<style>
+    .leave-request-card {
+        background-color: white;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        max-width: 600px;
+        margin: auto;
+    }
+
+    .leave-request-card h2 {
+        text-align: center;
+        color: #1f2937;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+    }
+
+    .quota-info {
+        background-color: #f3f4f6;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .quota-info .quota-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #4f46e5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="leave-request-card">
+    <h2>แจ้งลา</h2>
+    <p class="text-center text-muted">รายวิชา: <strong>{{ course.course_code }} - {{ course.course_name }}</strong></p>
+
+    <div class="quota-info">
+        <p class="mb-1">โควต้าการลาของคุณในรายวิชานี้:</p>
+        <p class="mb-0">
+            <span class="quota-number">{{ enrollment.get('excused_count', 0) }} / 3</span> ครั้ง
+        </p>
+    </div>
+
+    <form method="post" novalidate enctype="multipart/form-data">
+        <div class="mb-3">
+            <label for="leave_date" class="form-label">วันที่ต้องการลา</label>
+            <input type="date" name="leave_date" id="leave_date" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label for="reason" class="form-label">เหตุผลการลา</label>
+            <textarea name="reason" id="reason" class="form-control" rows="4" required
+                placeholder="กรุณาระบุเหตุผลการลาโดยละเอียด"></textarea>
+        </div>
+        <div class="mb-4">
+            <label for="attachment" class="form-label">ไฟล์แนบ (ถ้ามี)</label>
+            <input type="file" name="attachment" id="attachment" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+            <small class="form-text text-muted">รองรับไฟล์ PDF, JPG, PNG</small>
+        </div>
+
+        {% if enrollment.get('excused_count', 0) >= 3 %}
+        <div class="alert alert-danger">คุณใช้สิทธิ์ลาครบแล้ว ไม่สามารถส่งคำขอเพิ่มเติมได้</div>
+        <a href="{{ url_for('student_view_my_schedule') }}" class="btn btn-secondary w-100 mt-2">กลับ</a>
+        {% else %}
+        <button type="submit" class="btn btn-primary w-100">ส่งคำขอลา</button>
+        <a href="{{ url_for('student_view_my_schedule') }}" class="btn btn-secondary w-100 mt-2">ยกเลิก</a>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

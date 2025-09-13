@@ -1,0 +1,31 @@
+/* Student specific colors and overrides */
+h2,
+h3 {
+    color: #ff66a3;
+    /* Student primary color - vibrant pink */
+    font-weight: 700;
+}
+
+.btn-custom-student {
+    /* Student specific buttons (e.g., enroll face, checkin) */
+    background-color: #ff80ab;
+    /* Vibrant pink */
+    color: white;
+    border: none;
+}
+
+.btn-custom-student:hover {
+    background-color: #ec4899;
+    /* Darker pink on hover */
+}
+
+/* Table specific colors for student */
+thead.table-light {
+    background-color: #fff0f6;
+    /* Light pink for student theme */
+}
+
+tbody tr:hover {
+    background-color: #f7e6f0;
+    /* Even lighter pink on hover */
+}

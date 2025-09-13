@@ -1,0 +1,4 @@
+Flask
+firebase-admin
+protobuf<5.0.0
+protobuf<5.0.0

@@ -1,0 +1,97 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}แก้ไขการเข้าเรียน{% endblock %}
+
+{% block style %}
+<style>
+    .avatar-lg {
+        width: 100px;
+        height: 100px;
+        line-height: 100px;
+        text-align: center;
+        border-radius: 50%;
+        background-color: #f0f2f5;
+        color: #6c757d;
+        font-size: 3rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h3 mb-4 text-gray-800">แก้ไขสถานะการเข้าเรียน</h1>
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">แก้ไขบันทึก</h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-lg-4 border-end pe-4">
+                    <div class="text-center">
+                        <div class="avatar-lg mx-auto mb-3 d-flex align-items-center justify-content-center">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <h5 class="mb-1">{{ student_name }}</h5>
+                        <p class="text-muted mb-3">{{ record.student_id }}</p>
+                    </div>
+                    <hr>
+                    <div class="text-muted">
+                        <p class="mb-2"><strong><i class="fas fa-book me-2"></i>วิชา:</strong><br>{{ course_name }}</p>
+                        <p class="mb-2"><strong><i class="fas fa-calendar-day me-2"></i>วันที่:</strong><br>{{
+                            record.attendance_date }}</p>
+                    </div>
+                    <hr>
+                    <h6 class="text-muted fw-bold mb-2">สถิติในรายวิชานี้</h6>
+                    <div class="d-flex justify-content-around text-center small">
+                        <div>
+                            <div class="fw-bold fs-5">{{ enrollment_data.get('present_count', 0) }}</div>
+                            <div>มาเรียน</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-5">{{ enrollment_data.get('late_count', 0) }}</div>
+                            <div>มาสาย</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-5">{{ enrollment_data.get('absent_count', 0) }}</div>
+                            <div>ขาดเรียน</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-5">{{ enrollment_data.get('excused_count', 0) }}</div>
+                            <div>ลา</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8 ps-4">
+                    <h5 class="mb-4">แก้ไขข้อมูล</h5>
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="status" class="form-label"><strong>สถานะ:</strong></label>
+                                <select name="status" id="status" class="form-select" required>
+                                    <option value="Present" {% if record.status=='Present' %}selected{% endif %}>มาเรียน
+                                    </option>
+                                    <option value="Late" {% if record.status=='Late' %}selected{% endif %}>มาสาย
+                                    </option>
+                                    <option value="Absent" {% if record.status=='Absent' %}selected{% endif %}>ขาดเรียน
+                                    </option>
+                                    <option value="Excused" {% if record.status=='Excused' %}selected{% endif %}>ลา
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="attendance_time" class="form-label"><strong>เวลาที่บันทึก:</strong></label>
+                                <input type="time" class="form-control" id="attendance_time" name="attendance_time"
+                                    value="{{ record.attendance_time }}">
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary">บันทึกการแก้ไข</button>
+                            <a href="{{ url_for('admin_attendance_report') }}" class="btn btn-secondary">ยกเลิก</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

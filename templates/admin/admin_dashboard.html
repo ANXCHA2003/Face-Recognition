@@ -1,0 +1,304 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}แดชบอร์ดผู้ดูแลระบบ{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Message -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <span class="me-2">👋</span> ยินดีต้อนรับ, {{ name }}
+        </h1>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">นักศึกษาทั้งหมด</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_students }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">อาจารย์ทั้งหมด</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_teachers }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chalkboard-teacher fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">ลงทะเบียนใบหน้า</div>
+                            <div class="row no-gutters align-items-center">
+                                <div class="col-auto">
+                                    <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">{{
+                                        stats.face_enrollment_rate }}%</div>
+                                </div>
+                                <div class="col">
+                                    <div class="progress progress-sm mr-2">
+                                        <div class="progress-bar bg-info" role="progressbar"
+                                            style="width: {{ stats.face_enrollment_rate }}%"
+                                            aria-valuenow="{{ stats.face_enrollment_rate }}" aria-valuemin="0"
+                                            aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-camera-retro fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">คำขอลาที่รออนุมัติ
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.pending_leave_requests }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart and Recent Activity Row -->
+    <div class="row">
+        <!-- Area Chart -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center">
+                        <h6 class="m-0 font-weight-bold text-primary mb-2 mb-sm-0">
+                            สรุปการเข้าเรียน
+                        </h6>
+                        <form method="GET" action="{{ url_for('admin_dashboard') }}"
+                            class="d-flex gap-2 align-items-center">
+                            <label for="start_date" class="form-label mb-0 small">จาก:</label>
+                            <input type="date" id="start_date" name="start_date" class="form-control form-control-sm"
+                                value="{{ start_date }}" title="วันที่เริ่มต้น">
+                            <label for="end_date" class="form-label mb-0 small">ถึง:</label>
+                            <input type="date" id="end_date" name="end_date" class="form-control form-control-sm"
+                                value="{{ end_date }}" title="วันที่สิ้นสุด">
+                            <button type="submit" class="btn btn-primary btn-sm px-3"><i
+                                    class="fas fa-search"></i></button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">กิจกรรมล่าสุด</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_logs %}
+                    <ul class="list-group list-group-flush">
+                        {% for log in recent_logs %}
+                        <li class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ log.action }}</h6>
+                                <small class="text-muted">{{ log.timestamp_str }}</small>
+                            </div>
+                            <p class="mb-1 small">โดย: {{ log.actor_name }} ({{ log.actor_role }})</p>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('admin_activity_logs') }}">ดูกิจกรรมทั้งหมด &rarr;</a>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">ไม่มีกิจกรรมล่าสุด</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student List Table -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">รายชื่อนักศึกษาในระบบ</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>รหัสนักศึกษา</th>
+                            <th>ชื่อ-นามสกุล</th>
+                            <th>สถานะใบหน้า</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>
+                                {% if student.face_descriptors and student.face_descriptors|length > 0 %}
+                                <span class="badge bg-success">ลงทะเบียนแล้ว ({{ student.face_descriptors|length
+                                    }}/3)</span>
+                                {% else %}
+                                <span class="badge bg-danger">ยังไม่ลงทะเบียน</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('edit_student', student_internal_id=student.id) }}"
+                                    class="btn btn-warning btn-sm text-white">แก้ไข</a>
+                                <a href="{{ url_for('admin_enroll_student_face', student_internal_id=student.id) }}"
+                                    class="btn btn-info btn-sm text-white">ลงทะเบียนใบหน้า</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Bar Chart Example
+        var ctx = document.getElementById("attendanceChart");
+        if (ctx) {
+            var myBarChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: {{ chart_data.labels | tojson | safe }},
+        datasets: [{
+            label: "มาเรียน",
+            backgroundColor: "#1cc88a",
+            hoverBackgroundColor: "#17a673",
+            borderColor: "#1cc88a",
+            data: {{ chart_data.datasets.Present | tojson | safe }},
+                    }, {
+            label: "มาสาย",
+            backgroundColor: "#f6c23e",
+            hoverBackgroundColor: "#dda20a",
+            borderColor: "#f6c23e",
+            data: {{ chart_data.datasets.Late | tojson | safe }},
+                    }, {
+            label: "ขาดเรียน",
+            backgroundColor: "#e74a3b",
+            hoverBackgroundColor: "#c0392b",
+            borderColor: "#e74a3b",
+            data: {{ chart_data.datasets.Absent | tojson | safe }},
+                    }, {
+            label: "ลา",
+            backgroundColor: "#36b9cc",
+            hoverBackgroundColor: "#2c9faf",
+            borderColor: "#36b9cc",
+            data: {{ chart_data.datasets.Excused | tojson | safe }},
+                    }],
+                },
+        options: {
+        maintainAspectRatio: false,
+        layout: {
+            padding: {
+                left: 10,
+                right: 25,
+                top: 25,
+                bottom: 0
+            }
+        },
+        scales: {
+            x: {
+                stacked: true,
+                grid: {
+                    display: false,
+                    drawBorder: false
+                },
+                ticks: {
+                    maxTicksLimit: 7
+                }
+            },
+            y: {
+                stacked: true,
+                ticks: {
+                    beginAtZero: true,
+                    // Only show whole numbers
+                    callback: function (value) { if (Number.isInteger(value)) { return value; } },
+                    padding: 10,
+                },
+                grid: {
+                    color: "rgb(234, 236, 244)",
+                    zeroLineColor: "rgb(234, 236, 244)",
+                    drawBorder: false,
+                    borderDash: [2],
+                    zeroLineBorderDash: [2]
+                }
+            },
+        },
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            },
+            tooltip: {
+                backgroundColor: "rgb(255,255,255)",
+                bodyColor: "#858796",
+                titleMarginBottom: 10,
+                titleColor: '#6e707e',
+                titleFont: {
+                    weight: 'bold'
+                },
+                borderColor: '#dddfeb',
+                borderWidth: 1,
+                xPadding: 15,
+                yPadding: 15,
+                displayColors: false,
+                intersect: false,
+                mode: 'index',
+            }
+        }
+    },
+            });
+        }
+    });
+</script>
+{% endblock %}

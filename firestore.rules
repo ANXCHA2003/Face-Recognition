@@ -1,0 +1,70 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Student/User Profiles (students collection) ---
+    // The document ID is the user's UID from Firebase Auth.
+    match /students/{userId} {
+      // A user can create their own profile. The document ID must match their UID
+      // and the student_id field must be present.
+      allow create: if request.auth != null && request.auth.uid == userId &&
+                       'student_id' in request.resource.data;
+
+      // A user can read their own profile. A teacher can read any student's profile.
+      allow read: if request.auth != null &&
+                   (request.auth.uid == userId || request.auth.token.isTeacher == true);
+
+      // A user can only update their own profile. They cannot change their student_id.
+      // They can only update their name and face_descriptor.
+      allow update: if request.auth != null && request.auth.uid == userId &&
+                       request.resource.data.student_id == resource.data.student_id &&
+                       request.resource.data.keys().hasOnly(['name', 'face_descriptor', 'student_id']);
+    }
+
+    // --- Courses ---
+    match /courses/{courseId} {
+      // อนุญาตให้ผู้ใช้ที่ล็อกอินแล้วทุกคนสามารถดูข้อมูลรายวิชาได้
+      allow read: if request.auth != null;
+      // Only users with a 'teacher' custom claim can create or update courses.
+      allow create, update: if request.auth != null && request.auth.token.isTeacher == true;
+    }
+
+    // --- Enrollments ---
+    match /enrollments/{enrollmentId} {
+      // A logged-in user can create an enrollment request for themselves.
+      // The student_id in the document must match their own UID.
+      allow create: if request.auth != null && 
+                       request.resource.data.student_id == request.auth.uid &&
+                       request.resource.data.status == 'pending';
+
+      // The student who owns the enrollment or the teacher of the course can read it.
+      allow read: if request.auth != null &&
+                   (resource.data.student_id == request.auth.uid ||
+                    get(/databases/$(database)/documents/courses/$(resource.data.course_id)).data.teacher_id == request.auth.uid);
+      
+      // Only the teacher of the course can update the enrollment status (e.g., to 'approved').
+      allow update: if request.auth != null &&
+                     get(/databases/$(database)/documents/courses/$(resource.data.course_id)).data.teacher_id == request.auth.uid &&
+                     request.resource.data.keys().hasOnly(['status']); // Teacher can only change the status
+    }
+
+    // --- Attendance ---
+    match /attendance/{attendanceId} {
+      // Only the teacher of the course can create attendance records.
+      // This is typically done via a Cloud Function, which has admin access and bypasses these rules.
+      // This rule is a safeguard for any potential direct client-side writes.
+      allow create: if request.auth != null &&
+                     get(/databases/$(database)/documents/courses/$(request.resource.data.course_id)).data.teacher_id == request.auth.uid;
+      // A student can read their own attendance record. The teacher of the course can read all records for that course.
+      allow read: if request.auth != null &&
+                   (get(/databases/$(database)/documents/students/$(request.auth.uid)).data.student_id == resource.data.student_id ||
+                    get(/databases/$(database)/documents/courses/$(resource.data.course_id)).data.teacher_id == request.auth.uid);
+    }
+
+    // Deny access to collections used only by the backend, like password reset tokens.
+    match /password_reset_tokens/{tokenId} {
+      allow read, write: if false;
+    }
+  }
+}

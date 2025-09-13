@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}อัปโหลดนักศึกษา (CSV){% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 4rem auto;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        padding: 2.5rem;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    h2 {
+        color: #1f2937;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .instruction-box {
+        background-color: #f3f4f6;
+        border-left: 4px solid #667eea;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: #4b5563;
+    }
+</style>
+{% endblock %}
+
+{% block body_class %}admin-theme{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>อัปโหลดรายชื่อนักศึกษา (CSV)</h2>
+
+    <div class="instruction-box">
+        <p class="mb-1"><strong>คำแนะนำ:</strong></p>
+        <ul class="mb-0 ps-4">
+            <li>ไฟล์ CSV ต้องใช้การเข้ารหัสแบบ UTF-8</li>
+            <li>คอลัมน์ที่ต้องมี: <code>student_id</code>, <code>name</code>, <code>password</code></li>
+            <li>คอลัมน์เพิ่มเติม (ไม่บังคับ): <code>phone</code>, <code>faculty</code>, <code>major</code>,
+                <code>year</code></li>
+        </ul>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label for="file" class="form-label">เลือกไฟล์ CSV</label>
+            <input class="form-control" type="file" id="file" name="file" accept=".csv" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100">อัปโหลดและประมวลผล</button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary w-100 mt-2">ยกเลิก</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สรุปการเข้าเรียน</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        h1,
+        h2 {
+            color: #0056b3;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .controls label {
+            font-weight: bold;
+        }
+
+        .controls input[type="date"] {
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        th {
+            background-color: #e9ecef;
+        }
+
+        .status-present {
+            color: #155724;
+            background-color: #d4edda;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .status-absent {
+            color: #721c24;
+            background-color: #f8d7da;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        #loading-indicator {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+            color: #6c757d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1 id="course-title">กำลังโหลดข้อมูลวิชา...</h1>
+        <h2>สรุปการเข้าเรียน</h2>
+
+        <div class="controls">
+            <label for="date-picker">เลือกวันที่:</label>
+            <input type="date" id="date-picker">
+        </div>
+
+        <div id="attendance-report">
+            <table id="attendance-table">
+                <thead>
+                    <tr>
+                        <th>รหัสนักศึกษา</th>
+                        <th>ชื่อ-สกุล</th>
+                        <th>สถานะ</th>
+                    </tr>
+                </thead>
+                <tbody id="attendance-table-body">
+                    <!-- ข้อมูลจะถูกเติมด้วย JavaScript -->
+                </tbody>
+            </table>
+            <div id="loading-indicator">กรุณาเลือกวันที่เพื่อดูข้อมูล</div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="/__/firebase/12.1.0/firebase-app-compat.js"></script>
+    <script src="/__/firebase/12.1.0/firebase-auth-compat.js"></script>
+    <script src="/__/firebase/12.1.0/firebase-firestore-compat.js"></script>
+    <script src="/__/firebase/init.js"></script>
+
+    <!-- โค้ด JavaScript หลัก -->
+    <script src="/static/teacher_attendance.js"></script>
+
+</body>
+
+</html>

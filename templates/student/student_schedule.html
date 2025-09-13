@@ -1,0 +1,105 @@
+{% extends "student/base_student.html" %}
+
+{% block title %}ตารางเรียนของฉัน{% endblock %}
+
+{% block style %}
+<style>
+    .schedule-card {
+        background-color: white;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    h3 {
+        color: #1f2937;
+        font-weight: 700;
+    }
+
+    .table {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+
+    thead.table-light {
+        background-color: #eef2ff;
+        /* Light purple/blue for student theme */
+    }
+
+    tbody tr:hover {
+        background-color: #f5f3ff;
+    }
+
+    .status-badge {
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.4em 0.8em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="schedule-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="fas fa-calendar-alt me-2"></i>ตารางเรียนของฉัน</h3>
+    </div>
+
+    {% if enrolled_courses %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>สถานะ</th>
+                    <th>รหัสวิชา</th>
+                    <th>ชื่อวิชา</th>
+                    <th>อาจารย์ผู้สอน</th>
+                    <th>วัน</th>
+                    <th>เวลา</th>
+                    <th>ดำเนินการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in enrolled_courses %}
+                <tr>
+                    <td>
+                        {% if course.status == 'approved' %}
+                        <span class="badge rounded-pill bg-success status-badge">อนุมัติแล้ว</span>
+                        {% elif course.status == 'pending' %}
+                        <span class="badge rounded-pill bg-warning text-dark status-badge">รออนุมัติ</span>
+                        {% elif course.status == 'rejected' %}
+                        <span class="badge rounded-pill bg-danger status-badge">ถูกปฏิเสธ</span>
+                        {% else %}
+                        <span class="badge rounded-pill bg-secondary status-badge">{{ course.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="{{ url_for('student_view_course_details', course_id=course.course_id) }}"
+                            class="text-decoration-none">{{ course.course_code or 'N/A' }}</a></td>
+                    <td><a href="{{ url_for('student_view_course_details', course_id=course.course_id) }}"
+                            class="text-decoration-none fw-bold">{{ course.course_name or 'N/A' }}</a>
+                    </td>
+                    <td>{{ course.teacher_name or 'N/A' }}</td>
+                    <td>{{ course.day_of_week or 'ไม่ระบุ' }}</td>
+                    <td>{{ course.start_time or 'N/A' }} - {{ course.end_time or 'N/A' }}</td>
+                    <td>
+                        {% if course.status == 'approved' %}
+                        <a href="{{ url_for('student_request_leave', course_id=course.course_id) }}"
+                            class="btn btn-warning btn-sm">
+                            <i class="fas fa-calendar-plus me-1"></i> แจ้งลา
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center p-4 border rounded-3 bg-light">
+        <p class="lead mb-3">คุณยังไม่ได้ลงทะเบียนเรียนในรายวิชาใดๆ</p>
+        <a href="{{ url_for('student_enroll_course') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>ไปที่หน้าลงทะเบียนเรียน
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 640px;
+            width: 100%;
+            padding: 2.5rem;
+            background-color: #2d3748;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        #video-feed {
+            width: 100%;
+            border-radius: 0.5rem;
+            margin-top: 1.5rem;
+            background-color: #4a5568;
+            min-height: 360px;
+            /* Ensure space is allocated */
+            object-fit: cover;
+        }
+
+        .status-message {
+            margin-top: 1rem;
+            font-size: 1rem;
+            color: #cbd5e0;
+        }
+
+        .error-message {
+            color: #fc8181;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="text-3xl font-bold mb-4">ทดสอบการเข้าถึงกล้อง</h1>
+        <p class="text-gray-400 mb-6">คลิกปุ่ม "เริ่ม" เพื่อให้เบราว์เซอร์เข้าถึงกล้องของคุณ
+            หากสำเร็จคุณจะเห็นภาพวิดีโอของคุณ</p>
+        <button id="start-button"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-full transition duration-300 ease-in-out transform hover:scale-105 shadow-lg">
+            เริ่ม
+        </button>
+        <video id="video-feed" autoplay playsinline></video>
+        <div id="message" class="status-message"></div>
+    </div>
+
+    <script>
+        const videoElement = document.getElementById('video-feed');
+        const startButton = document.getElementById('start-button');
+        const messageElement = document.getElementById('message');
+
+        startButton.addEventListener('click', () => {
+            messageElement.textContent = 'กำลังขอสิทธิ์การเข้าถึงกล้อง...';
+
+            navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                .then(stream => {
+                    videoElement.srcObject = stream;
+                    messageElement.textContent = 'กล้องทำงานแล้ว! คุณสามารถเห็นภาพของคุณได้';
+                    messageElement.classList.remove('error-message');
+                })
+                .catch(err => {
+                    console.error("Error accessing camera:", err);
+                    let displayMessage = 'ไม่สามารถเข้าถึงกล้องได้ กรุณาตรวจสอบการตั้งค่าสิทธิ์การเข้าถึงกล้องของเบราว์เซอร์';
+                    if (err.name === 'NotAllowedError') {
+                        displayMessage = 'ถูกปฏิเสธสิทธิ์การเข้าถึงกล้อง กรุณาอนุญาตการเข้าถึงกล้องในเบราว์เซอร์ของคุณ';
+                    } else if (err.name === 'NotFoundError') {
+                        displayMessage = 'ไม่พบกล้องในอุปกรณ์นี้';
+                    }
+                    messageElement.textContent = displayMessage;
+                    messageElement.classList.add('error-message');
+                });
+        });
+    </script>
+</body>
+
+</html>

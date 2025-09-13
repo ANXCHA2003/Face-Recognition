@@ -1,0 +1,168 @@
+{% extends "teacher/base_teacher.html" %}
+
+{% block title %}แดชบอร์ดอาจารย์{% endblock %}
+
+{% block style %}
+<style>
+    .stat-card {
+        background-color: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-card .icon {
+        font-size: 2.5rem;
+        color: #0d6efd;
+        background-color: #e7f1ff;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .stat-card h5 {
+        font-weight: 600;
+        color: #343a40;
+    }
+
+    .stat-card .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #0d6efd;
+        line-height: 1;
+    }
+
+    .stat-card .sub-text {
+        color: #6c757d;
+    }
+
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .action-button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 0.75rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: #343a40;
+        background-color: white;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .action-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border-color: #b8daff;
+        color: #0d6efd;
+    }
+
+    .action-button i {
+        font-size: 2rem;
+        margin-bottom: 0.75rem;
+        color: #0d6efd;
+    }
+
+    .page-heading {
+        font-weight: 700;
+        color: #212529;
+    }
+
+    .chart-container {
+        background-color: #fff;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 page-heading">
+        <span class="me-2">👋</span> ยินดีต้อนรับ, อาจารย์ {{ name }}
+    </h1>
+
+    <!-- Stats Row -->
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-book-open"></i></div>
+                <h5>รายวิชาที่สอน</h5>
+                <p class="stat-number mb-0">{{ stats.total_courses }}</p>
+                <p class="sub-text mb-0">รายวิชา</p>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-users"></i></div>
+                <h5>นักศึกษาทั้งหมด (ไม่ซ้ำคน)</h5>
+                <p class="stat-number mb-0">{{ stats.total_students }}</p>
+                <p class="sub-text mb-0">คน</p>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-user-plus"></i></div>
+                <h5>คำขอลงทะเบียนที่รออนุมัติ</h5>
+                <p class="stat-number mb-0">{{ stats.pending_requests }}</p>
+                <p class="sub-text mb-0">รายการ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Grid -->
+    <h4 class="mb-3">เมนูหลัก</h4>
+    <div class="action-grid">
+        <a href="{{ url_for('teacher_courses') }}" class="action-button">
+            <i class="fas fa-book"></i>
+            <span>จัดการรายวิชา</span>
+        </a>
+        <a href="{{ url_for('teacher_enrollment_requests') }}" class="action-button">
+            <i class="fas fa-user-plus"></i>
+            <span>คำขอลงทะเบียน</span>
+        </a>
+        <a href="{{ url_for('teacher_attendance_reports') }}" class="action-button">
+            <i class="fas fa-chart-bar"></i>
+            <span>รายงานการเข้าเรียน</span>
+        </a>
+        <a href="{{ url_for('teacher_live_checkin_select_course') }}" class="action-button">
+            <i class="fas fa-camera"></i>
+            <span>เช็คชื่อด้วยใบหน้า</span>
+        </a>
+        <a href="{{ url_for('teacher_edit_profile') }}" class="action-button">
+            <i class="fas fa-user-edit"></i>
+            <span>แก้ไขข้อมูลส่วนตัว</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="action-button">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>ออกจากระบบ</span>
+        </a>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

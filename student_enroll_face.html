@@ -1,0 +1,240 @@
+{% extends "student/base_student.html" %}
+
+{% block title %}ลงทะเบียนใบหน้า{% endblock %}
+
+{% block style %}
+.page-card {
+background: white;
+border-radius: 1rem;
+padding: 2.5rem;
+box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+text-align: center;
+max-width: 700px;
+width: 100%;
+}
+h2 {
+color: #667eea;
+font-weight: 700;
+}
+#videoContainer {
+position: relative;
+width: 100%;
+max-width: 640px;
+margin: 1.5rem auto;
+border-radius: 0.75rem;
+overflow: hidden;
+box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+border: 1px solid #ddd;
+}
+video {
+width: 100%;
+height: auto;
+display: block;
+transform: scaleX(-1); /* Mirror the video for a natural feel */
+}
+canvas {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+transform: scaleX(-1); /* Mirror the canvas to match video */
+}
+#statusMessage {
+font-size: 1.1rem;
+font-weight: 600;
+}
+.btn-custom {
+background-image: var(--primary-gradient);
+color: white;
+border: none;
+padding: 10px 25px;
+border-radius: 0.75rem;
+font-weight: 600;
+transition: all 0.3s ease;
+}
+.btn-custom:hover {
+transform: translateY(-3px);
+box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+}
+{% endblock %}
+
+{% block content %}
+<div class="page-card mx-auto">
+    <div id="flash-container"></div>
+
+    <h2><i class="fas fa-camera-retro me-2"></i> ลงทะเบียนใบหน้าของคุณ</h2>
+    <p class="lead">โปรดมองตรงไปที่กล้องเพื่อให้ระบบบันทึกข้อมูลใบหน้าของคุณ</p>
+    <p class="text-muted">รหัสนักศึกษา: <strong>{{ student.student_id }}</strong> | ชื่อ: <strong>{{ student.name
+            }}</strong></p>
+
+    <div id="videoContainer">
+        <video id="video" width="640" height="480" autoplay muted playsinline></video>
+        <canvas id="overlayCanvas"></canvas>
+    </div>
+
+    <div id="statusMessage" class="mt-3 mb-3 text-info">กำลังโหลดโมเดล...</div>
+
+    <button id="captureButton" class="btn btn-custom btn-lg" disabled>
+        <i class="fas fa-camera me-2"></i> บันทึกใบหน้า
+    </button>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary mt-2"><i class="fas fa-arrow-left me-2"></i>
+        กลับสู่แดชบอร์ด</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+    const video = document.getElementById('video');
+    const overlayCanvas = document.getElementById('overlayCanvas');
+    const statusMessage = document.getElementById('statusMessage');
+    const captureButton = document.getElementById('captureButton');
+
+    const studentInternalId = {{ student.id | tojson }};
+    let modelsLoaded = false;
+    let videoStream = null;
+    let detectionInterval;
+
+    function flashMessage(message, category) {
+        const container = document.getElementById('flash-container');
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${category} alert-dismissible fade show`;
+        alertDiv.setAttribute('role', 'alert');
+        alertDiv.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`;
+        container.prepend(alertDiv);
+
+        setTimeout(() => {
+            const bsAlert = bootstrap.Alert.getOrCreateInstance(alertDiv);
+            if (bsAlert) {
+                bsAlert.close();
+            }
+        }, 5000);
+    }
+
+    async function loadModels() {
+        statusMessage.innerText = "กำลังโหลดโมเดล Face Recognition...";
+        statusMessage.className = 'mt-3 mb-3 text-info';
+        try {
+            await Promise.all([
+                faceapi.nets.tinyFaceDetector.loadFromUri('/static/models'),
+                faceapi.nets.faceLandmark68Net.loadFromUri('/static/models'),
+                faceapi.nets.faceRecognitionNet.loadFromUri('/static/models')
+            ]);
+            modelsLoaded = true;
+            statusMessage.innerText = "โหลดโมเดลสำเร็จแล้ว กำลังเตรียมกล้อง...";
+            startVideo();
+        } catch (err) {
+            console.error("Error loading models:", err);
+            statusMessage.innerText = `เกิดข้อผิดพลาดในการโหลดโมเดล: ${err.message}.`;
+            statusMessage.className = 'mt-3 mb-3 text-danger';
+            flashMessage(`ไม่สามารถโหลดโมเดelได้: ${err.message}`, "danger");
+        }
+    }
+
+    async function startVideo() {
+        try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = videoStream;
+        } catch (err) {
+            console.error("Error accessing webcam:", err);
+            statusMessage.innerText = `ไม่สามารถเข้าถึงกล้องได้: ${err.message}. โปรดอนุญาตการเข้าถึงกล้อง.`;
+            statusMessage.className = 'mt-3 mb-3 text-danger';
+            flashMessage(`ไม่สามารถเข้าถึงกล้องได้: ${err.message}`, "danger");
+        }
+    }
+
+    video.addEventListener('play', () => {
+        const displaySize = { width: video.videoWidth, height: video.videoHeight };
+        faceapi.matchDimensions(overlayCanvas, displaySize);
+
+        detectionInterval = setInterval(async () => {
+            if (!modelsLoaded) return;
+
+            const detections = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+            const context = overlayCanvas.getContext('2d');
+            context.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+            if (detections) {
+                const resizedDetections = faceapi.resizeResults(detections, displaySize);
+                const box = resizedDetections.detection.box;
+                const drawBox = new faceapi.draw.DrawBox(box, { boxColor: '#10b981', lineWidth: 3 });
+                drawBox.draw(overlayCanvas);
+                statusMessage.innerText = "ตรวจพบใบหน้าแล้ว! กดปุ่มเพื่อบันทึก";
+                statusMessage.className = 'mt-3 mb-3 text-success';
+                captureButton.disabled = false;
+            } else {
+                statusMessage.innerText = "ไม่พบใบหน้า โปรดมองตรงไปที่กล้อง";
+                statusMessage.className = 'mt-3 mb-3 text-warning';
+                captureButton.disabled = true;
+            }
+        }, 200);
+    });
+
+    captureButton.addEventListener('click', async () => {
+        if (!modelsLoaded || video.paused || video.ended) {
+            flashMessage("กล้องยังไม่พร้อมหรือโมเดลยังโหลดไม่เสร็จ", "warning");
+            return;
+        }
+
+        statusMessage.innerText = "กำลังบันทึกใบหน้า...";
+        statusMessage.className = 'mt-3 mb-3 text-info';
+        captureButton.disabled = true;
+        clearInterval(detectionInterval); // Stop detection while processing
+
+        try {
+            const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+
+            if (detection && detection.descriptor) {
+                const faceDescriptor = Array.from(detection.descriptor);
+                const response = await fetch('/api/student_enroll_face', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_internal_id: studentInternalId,
+                        face_descriptor: faceDescriptor
+                    })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    flashMessage(result.message, "success");
+                    statusMessage.innerText = "บันทึกใบหน้าสำเร็จแล้ว! กำลังนำคุณกลับ...";
+                    statusMessage.className = 'mt-3 mb-3 text-success';
+                    setTimeout(() => { window.location.href = "{{ url_for('student_dashboard') }}"; }, 2000);
+                } else {
+                    flashMessage(result.message, "danger");
+                    statusMessage.innerText = `บันทึกใบหน้าไม่สำเร็จ: ${result.message}`;
+                    statusMessage.className = 'mt-3 mb-3 text-danger';
+                    captureButton.disabled = false;
+                    video.play(); // Restart detection
+                }
+            } else {
+                flashMessage("ไม่พบใบหน้า กรุณาลองอีกครั้ง", "warning");
+                statusMessage.innerText = "ไม่พบใบหน้า กรุณาลองอีกครั้ง";
+                statusMessage.className = 'mt-3 mb-3 text-warning';
+                captureButton.disabled = false;
+                video.play(); // Restart detection
+            }
+        } catch (error) {
+            console.error("Error during face capture/save:", error);
+            flashMessage(`เกิดข้อผิดพลาดในการบันทึกใบหน้า: ${error.message}`, "danger");
+            statusMessage.innerText = "เกิดข้อผิดพลาดในการบันทึกใบหน้า";
+            statusMessage.className = 'mt-3 mb-3 text-danger';
+            captureButton.disabled = false;
+            video.play(); // Restart detection
+        }
+    });
+
+    window.addEventListener('beforeunload', () => {
+        if (videoStream) {
+            videoStream.getTracks().forEach(track => track.stop());
+        }
+        if (detectionInterval) {
+            clearInterval(detectionInterval);
+        }
+    });
+
+    loadModels();
+</script>
+{% endblock %}

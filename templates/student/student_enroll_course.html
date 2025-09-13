@@ -1,0 +1,90 @@
+{% extends "student/base_student.html" %}
+
+{% block title %}ลงทะเบียนรายวิชา{% endblock %}
+
+{% block style %}
+<style>
+    .page-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2.5rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    .course-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .course-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-enroll {
+        background-color: #10b981;
+        color: white;
+        font-weight: 600;
+    }
+
+    .btn-enroll:hover {
+        background-color: #059669;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <h2 class="text-center fw-bold mb-4" style="color: #1f2937;">
+        <i class="fas fa-book-open me-2" style="color: #667eea;"></i> ลงทะเบียนรายวิชา
+    </h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="mb-6">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}" role="alert">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% if available_courses %}
+    <p class="text-center text-secondary mb-4">เลือกรายวิชาที่คุณต้องการส่งคำขอลงทะเบียน:</p>
+    <div class="row g-4">
+        {% for course in available_courses %}
+        <div class="col-md-6">
+            <div class="card course-card h-100 p-4 text-center">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title fw-bold">{{ course.course_code }}</h5>
+                    <p class="card-text flex-grow-1">{{ course.course_name }}</p>
+                    <p class="card-text text-muted small">สอนโดย: {{ course.teacher_name if course.teacher_name
+                        else 'ไม่มีข้อมูลอาจารย์' }}</p>
+                    <form action="{{ url_for('student_enroll_course') }}" method="POST" class="mt-auto">
+                        <input type="hidden" name="course_id" value="{{ course.id }}">
+                        <button type="submit" class="btn btn-enroll w-100">
+                            <i class="fas fa-paper-plane me-2"></i> ส่งคำขอ
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-muted fs-5 mt-4">
+        <i class="fas fa-info-circle me-2"></i> ไม่มีรายวิชาที่เปิดให้ลงทะเบียนในขณะนี้
+        หรือคุณได้ลงทะเบียนทุกวิชาแล้ว
+    </p>
+    {% endif %}
+
+    <div class="mt-8 text-center">
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i> กลับสู่แดชบอร์ด
+        </a>
+    </div>
+</div>
+{% endblock %}

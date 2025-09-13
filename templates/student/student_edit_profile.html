@@ -1,0 +1,142 @@
+{% extends "student/base_student.html" %}
+
+{% block title %}แก้ไขข้อมูลส่วนตัวนักศึกษา{% endblock %}
+
+{% block style %}
+<style>
+    .edit-profile-card {
+        background-color: white;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        max-width: 550px;
+        margin: auto;
+    }
+
+    .edit-profile-card h2 {
+        text-align: center;
+        color: #1f2937;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+    }
+
+    .btn-custom-save {
+        background-image: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-custom-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-profile-card">
+    <h2>แก้ไขข้อมูลส่วนตัวนักศึกษา</h2>
+
+    {# แสดง Flash messages #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert" style="border-radius: 8px;">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="post" novalidate>
+        <div class="mb-3">
+            <label for="student_id" class="form-label">รหัสนักศึกษา</label>
+            <input type="text" name="student_id" id="student_id" class="form-control" style="border-radius: 8px;"
+                value="{{ student.student_id }}" readonly>
+            <small class="form-text text-muted">รหัสนักศึกษาไม่สามารถแก้ไขได้</small>
+        </div>
+        <div class="mb-3">
+            <label for="name" class="form-label">ชื่อนักศึกษา</label>
+            <input type="text" name="name" id="name" class="form-control" style="border-radius: 8px;"
+                value="{{ student.name }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="faculty" class="form-label">คณะ</label>
+            <input type="text" name="faculty" id="faculty" class="form-control" style="border-radius: 8px;"
+                value="{{ student.get('faculty', '') }}">
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="major" class="form-label">โปรแกรมวิชา</label>
+                <input type="text" name="major" id="major" class="form-control" style="border-radius: 8px;"
+                    value="{{ student.get('major', '') }}">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="year" class="form-label">ชั้นปี</label>
+                <input type="text" name="year" id="year" class="form-control" style="border-radius: 8px;"
+                    value="{{ student.get('year', '') }}">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="phone" class="form-label">เบอร์โทรศัพท์</label>
+            <input type="tel" name="phone" id="phone" class="form-control" style="border-radius: 8px;"
+                value="{{ student.get('phone', '') }}" placeholder="เช่น 0812345678">
+        </div>
+        <hr>
+        <div class="mb-3">
+            <label for="parent_line_token" class="form-label">LINE Notify Token ของผู้ปกครอง</label>
+            <input type="text" name="parent_line_token" id="parent_line_token" class="form-control"
+                style="border-radius: 8px;" value="{{ student.get('parent_line_token', '') }}"
+                placeholder="วาง Token ที่คัดลอกมาที่นี่">
+            <small class="form-text text-muted">ระบบจะส่งการแจ้งเตือนการเข้าเรียนไปยัง LINE ของผู้ปกครองผ่าน Token นี้
+                <a href="https://notify-bot.line.me/my/" target="_blank">ดูวิธีสร้าง Token</a></small>
+        </div>
+        <div class="mb-3">
+            <label for="current_password" class="form-label">รหัสผ่านปัจจุบัน (ยืนยัน)</label>
+            <input type="password" name="current_password" id="current_password" class="form-control"
+                style="border-radius: 8px;" required>
+        </div>
+        <div class="mb-3">
+            <label for="new_password" class="form-label">รหัสผ่านใหม่ (เว้นว่างหากไม่ต้องการเปลี่ยน)</label>
+            <input type="password" name="new_password" id="new_password" class="form-control"
+                style="border-radius: 8px;">
+        </div>
+        <div class="mb-4">
+            <label for="confirm_new_password" class="form-label">ยืนยันรหัสผ่านใหม่</label>
+            <input type="password" name="confirm_new_password" id="confirm_new_password" class="form-control"
+                style="border-radius: 8px;">
+            <div class="invalid-feedback">รหัสผ่านใหม่และการยืนยันรหัสผ่านไม่ตรงกัน</div>
+        </div>
+        <button type="submit" class="btn btn-custom-save w-100">บันทึกการเปลี่ยนแปลง</button>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary w-100 mt-2"
+            style="border-radius: 8px; font-weight: 600;">ยกเลิก</a>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Client-side validation for new password confirmation
+    const form = document.querySelector('form');
+    const newPassword = document.getElementById('new_password');
+    const confirmNewPassword = document.getElementById('confirm_new_password');
+
+    form.addEventListener('submit', function (event) {
+        // ตรวจสอบเมื่อมีการกรอกรหัสผ่านใหม่เท่านั้น
+        if (newPassword.value && newPassword.value !== confirmNewPassword.value) {
+            // Prevent form submission
+            event.preventDefault();
+            // Add error class for Bootstrap to display feedback
+            confirmNewPassword.classList.add('is-invalid');
+        } else {
+            // If correct or no new password, remove the class
+            confirmNewPassword.classList.remove('is-invalid');
+        }
+    });
+</script>
+{% endblock %}

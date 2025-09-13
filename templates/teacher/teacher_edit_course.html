@@ -1,0 +1,67 @@
+{% extends "teacher/base_teacher.html" %}
+
+{% block title %}แก้ไขรายวิชา - {{ course.course_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h3 mb-4 text-gray-800">แก้ไขรายวิชา</h1>
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">แก้ไขข้อมูลรายวิชา: {{ course.course_name }}</h6>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="course_code" class="form-label">รหัสวิชา</label>
+                        <input type="text" class="form-control" id="course_code" name="course_code"
+                            value="{{ course.course_code }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="course_name" class="form-label">ชื่อวิชา</label>
+                        <input type="text" class="form-control" id="course_name" name="course_name"
+                            value="{{ course.course_name }}" required>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <h5 class="mb-3">ตารางสอน</h5>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="day_of_week" class="form-label">วัน</label>
+                        <select class="form-select" id="day_of_week" name="day_of_week">
+                            <option value="">-- ไม่ระบุ --</option>
+                            {% set days = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'] %}
+                            {% for day in days %}
+                            <option value="{{ day }}" {% if day==course.day_of_week %}selected{% endif %}>{{ day }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="start_time" class="form-label">เวลาเริ่มต้น</label>
+                        <input type="time" class="form-control" id="start_time" name="start_time"
+                            value="{{ course.start_time }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="end_time" class="form-label">เวลาสิ้นสุด</label>
+                        <input type="time" class="form-control" id="end_time" name="end_time"
+                            value="{{ course.end_time }}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="late_minutes" class="form-label">นาทีที่เริ่มนับสาย</label>
+                    <input type="number" class="form-control" id="late_minutes" name="late_minutes"
+                        value="{{ course.get('late_minutes', 30) }}" min="0">
+                    <small class="form-text text-muted">หลังจากเวลาเริ่มเรียนกี่นาที จึงจะนับว่า "มาสาย"</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">บันทึกการแก้ไข</button>
+                <a href="{{ url_for('teacher_courses') }}" class="btn btn-secondary">ยกเลิก</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

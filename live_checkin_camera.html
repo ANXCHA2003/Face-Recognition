@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}เช็คชื่อด้วยใบหน้า{% endblock %}
+{% block content %}
+<style>
+    #video-container {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 1em;
+        background: #000;
+        position: relative;
+        max-width: 640px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    video {
+        display: block;
+        width: 100%;
+        height: auto;
+        transform: scaleX(-1);
+    }
+
+    /* Mirror the video */
+    .button-container {
+        text-align: center;
+    }
+
+    #capture-btn {
+        padding: 12px 24px;
+        font-size: 1.1em;
+        cursor: pointer;
+        border-radius: 8px;
+        border: none;
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+        transition: background-color 0.2s;
+    }
+
+    #capture-btn:disabled {
+        background-color: #aaa;
+        cursor: not-allowed;
+    }
+
+    #message-box {
+        margin-top: 1em;
+        padding: 10px;
+        border-radius: 5px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .message-success {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .message-error {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .message-info {
+        background-color: #cce5ff;
+        color: #004085;
+    }
+
+    .spinner {
+        border: 4px solid rgba(0, 0, 0, 0.1);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border-left-color: #09f;
+        animation: spin 1s ease infinite;
+        position: absolute;
+        top: calc(50% - 18px);
+        left: calc(50% - 18px);
+        display: none;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<div style="text-align: center;">
+    <h2>เช็คชื่อด้วยใบหน้า</h2>
+    <p>วิชา: {{ course_name }}</p>
+</div>
+
+<div id="video-container">
+    <video id="video" autoplay playsinline muted></video>
+    <div id="spinner" class="spinner"></div>
+</div>
+<div class="button-container">
+    <button id="capture-btn" disabled>กำลังเปิดกล้อง...</button>
+</div>
+<div id="message-box"></div>
+<!-- Hidden canvas for capturing frames -->
+<canvas id="canvas" style="display:none;"></canvas>
+<!-- Data from server -->
+<div id="config-data" data-firebase-config='{{ firebase_config_json | tojson | safe }}'
+    data-backend-url="{{ url_for('api_student_self_checkin') }}" style="display: none;">
+
+    <script>
+        const configData = document.getElementById('config-data');
+        const firebaseConfig = JSON.parse(configData.dataset.firebaseConfig);
+        const backendUrl = configData.dataset.backendUrl;
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const videoElement = document.getElementById('video');
+        const canvasElement = document.getElementById('canvas');
+        const captureButton = document.getElementById('capture-btn');
+        const messageBox = document.getElementById('message-box');
+        const spinner = document.getElementById('spinner');
+        const courseId = "{{ course_id }}";
+
+        // --- 1. เปิดกล้อง ---
+        async function startCamera() {
+            captureButton.disabled = true;
+            captureButton.textContent = 'กำลังเปิดกล้อง...';
+
+            // --- Pre-flight checks for browser compatibility and security ---
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showMessage('เบราว์เซอร์ของคุณไม่รองรับฟังก์ชันกล้อง กรุณาลองใช้ Chrome หรือ Firefox เวอร์ชันล่าสุด', 'error');
+                captureButton.textContent = 'เบราว์เซอร์ไม่รองรับ';
+                return;
+            }
+
+            if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                showMessage('การเข้าถึงกล้องต้องการการเชื่อมต่อแบบปลอดภัย (HTTPS) กรุณาตรวจสอบ URL', 'error');
+                captureButton.textContent = 'ต้องใช้ HTTPS';
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+                videoElement.srcObject = stream;
+                videoElement.onloadedmetadata = () => {
+                    captureButton.disabled = false;
+                    captureButton.textContent = 'ถ่ายภาพและเช็คชื่อ';
+                    showMessage('จัดใบหน้าให้อยู่ในกรอบ แล้วกดปุ่มเพื่อเช็คชื่อ', 'info');
+                };
+            } catch (err) {
+                let userMessage = 'ไม่สามารถเปิดกล้องได้';
+                let errorMessage = `Error: ${err.name}. คุณอาจต้องอนุญาตการเข้าถึงกล้องในตั้งค่าเบราว์เซอร์`;
+
+                if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+                    userMessage = 'คุณปฏิเสธการเข้าถึงกล้อง';
+                    errorMessage = 'หากต้องการใช้งาน กรุณารีเฟรชหน้าและกด "Allow" หรือ "อนุญาต" ในครั้งถัดไป';
+                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    userMessage = 'ไม่พบกล้อง';
+                    errorMessage = 'ไม่พบอุปกรณ์กล้องในเครื่องของคุณ หรืออาจมีโปรแกรมอื่นใช้งานอยู่';
+                } else {
+                    userMessage = 'ไม่สามารถเข้าถึงกล้องได้';
+                    errorMessage = `เกิดข้อผิดพลาด: ${err.name}. กรุณาตรวจสอบว่ามีโปรแกรมอื่นใช้กล้องอยู่หรือไม่`;
+                }
+
+                captureButton.textContent = userMessage;
+                captureButton.disabled = true;
+                showMessage(errorMessage, 'error');
+                console.error("Error accessing camera:", err);
+            }
+        }
+
+        // --- 2. ถ่ายภาพและเรียก Backend ---
+        async function captureAndCheckIn() {
+            if (!videoElement.srcObject) {
+                showMessage('กล้องยังไม่พร้อมใช้งาน', 'error');
+                return;
+            }
+
+            captureButton.disabled = true;
+            captureButton.textContent = 'กำลังประมวลผล...';
+            spinner.style.display = 'block';
+            showMessage('กำลังส่งข้อมูลเพื่อตรวจสอบใบหน้า...', 'info');
+
+            const videoTrack = videoElement.srcObject.getVideoTracks()[0];
+            const videoSettings = videoTrack.getSettings();
+            canvasElement.width = videoSettings.width;
+            canvasElement.height = videoSettings.height;
+            const context = canvasElement.getContext('2d');
+            context.scale(-1, 1);
+            context.drawImage(videoElement, -canvasElement.width, 0, canvasElement.width, canvasElement.height);
+
+            const image_base64 = canvasElement.toDataURL('image/jpeg', 0.9).split(',')[1];
+
+            try {
+                const response = await fetch(backendUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                        // No Authorization header needed; Flask session cookie is sent automatically
+                    },
+                    body: JSON.stringify({
+                        course_id: courseId,
+                        image_base64: image_base64
+                    })
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    // Use message from backend if available, otherwise use a generic error
+                    throw new Error(result.message || `เกิดข้อผิดพลาดจากเซิร์ฟเวอร์: ${response.status}`);
+                }
+
+                // Backend now sends consistent status types
+                const messageType = (result.status === 'success') ? 'success' : (result.status === 'already_checked_in' ? 'info' : 'error');
+                showMessage(result.message, messageType);
+
+            } catch (error) {
+                console.error('Error calling backend service:', error);
+                showMessage(`เกิดข้อผิดพลาด: ${error.message}`, 'error');
+            } finally {
+                captureButton.disabled = false;
+                captureButton.textContent = 'ถ่ายภาพและเช็คชื่ออีกครั้ง';
+                spinner.style.display = 'none';
+            }
+        }
+
+        function showMessage(text, type) {
+            messageBox.textContent = text;
+            messageBox.className = 'message-box';
+            if (type === 'success') messageBox.classList.add('message-success');
+            else if (type === 'error') messageBox.classList.add('message-error');
+            else if (type === 'info') messageBox.classList.add('message-info');
+        }
+
+        captureButton.addEventListener('click', captureAndCheckIn);
+        window.addEventListener('load', startCamera);
+    </script>
+    {% endblock %}

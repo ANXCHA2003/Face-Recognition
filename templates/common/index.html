@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}หน้าหลัก{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<style>
+    /* Specific styles for this index page if not already in main.css */
+    .card {
+        margin-top: 10%;
+        max-width: 500px;
+        background-color: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 30px;
+        color: #ff66a3;
+    }
+
+    .btn-custom {
+        background-color: #ff66a3;
+        color: white;
+    }
+
+    .btn-custom:hover {
+        background-color: #ff3385;
+    }
+</style>
+{% endblock %}
+
+{% block body_class %}public-theme{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center flex-grow-1">
+    <div class="card shadow-lg">
+        <h2>ระบบเช็กชื่อด้วยใบหน้า</h2>
+        <div class="d-grid gap-3">
+            <a href="{{ url_for('login') }}" class="btn btn-custom btn-lg">เข้าสู่ระบบ</a>
+            <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">สมัครสมาชิกนักศึกษา</a> {#
+            แก้ไขตรงนี้ #}
+        </div>
+    </div>
+</div>
+{% endblock %}

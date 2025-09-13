@@ -1,0 +1,74 @@
+<style>
+    .table th {
+        font-weight: 600;
+    }
+
+    .badge {
+        font-size: 0.85em;
+        padding: 0.4em 0.7em;
+    }
+
+    .details-json {
+        font-family: monospace;
+        font-size: 0.8rem;
+        background-color: #f8f9fa;
+        padding: 5px;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 150px;
+        overflow-y: auto;
+        display: block;
+    }
+</style>
+
+<div class="container-fluid px-lg-4 py-4">
+    <h3 class="mb-4">ประวัติการใช้งานระบบ (Logs)</h3>
+
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>เวลา</th>
+                        <th>บทบาท</th>
+                        <th>ผู้กระทำ</th>
+                        <th>การกระทำ</th>
+                        <th>รายละเอียด</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>{{ log.timestamp_str }}</td>
+                        <td>
+
+                            <span class="badge bg-danger">Admin</span>
+
+                            <span class="badge bg-info text-dark">Teacher</span>
+
+                            <span class="badge bg-success">Student</span>
+
+                            <span class="badge bg-secondary">{{ log.actor_role }}</span>
+
+                        </td>
+                        <td>{{ log.actor_name }}</td>
+                        <td>{{ log.action }}</td>
+                        <td>
+
+                            <code class="details-json">{{ log.details | tojson(indent=2) }}</code>
+
+                            <span>-</span>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="5" class="text-center">ยังไม่มีประวัติการใช้งาน</td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}ลงทะเบียนนักศึกษาในรายวิชา{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-user-plus me-2"></i>ลงทะเบียนนักศึกษาในรายวิชา</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="student_id" class="form-label">เลือกนักศึกษา</label>
+                            <select class="form-select" id="student_id" name="student_id" required>
+                                <option value="" selected disabled>-- เลือกนักศึกษา --</option>
+                                {% for student in students %}
+                                <option value="{{ student.id }}">{{ student.name }} ({{ student.student_id }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="course_id" class="form-label">เลือกรายวิชา</label>
+                            <select class="form-select" id="course_id" name="course_id" required>
+                                <option value="" selected disabled>-- เลือกรายวิชา --</option>
+                                {% for course in courses %}
+                                <option value="{{ course.id }}">{{ course.course_name }} ({{ course.course_code }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{{ url_for('admin_enrollments_list') }}" class="btn btn-secondary">ยกเลิก</a>
+                            <button type="submit" class="btn btn-primary">ลงทะเบียน</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

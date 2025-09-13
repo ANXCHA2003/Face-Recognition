@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>รายชื่อนักศึกษา</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #e6f7ff, #ffe6f0);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: #007bff;
+            /* สีน้ำเงินสำหรับอาจารย์ */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff !important;
+        }
+
+        .navbar .btn-outline-light {
+            font-weight: 600;
+            border-radius: 50px;
+            padding: 0.375rem 1.25rem;
+            color: #fff;
+            border-color: #fff;
+        }
+
+        .navbar .btn-outline-light:hover {
+            background-color: #fff;
+            color: #007bff;
+        }
+
+        .container-main {
+            flex-grow: 1;
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        h3 {
+            color: #007bff;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        table.table {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background-color: white;
+        }
+
+        thead.table-light {
+            background-color: #e0f2ff;
+            /* Light blue for teacher theme */
+        }
+
+        tbody tr:hover {
+            background-color: #f0f8ff;
+        }
+
+        .btn-custom-edit {
+            background-color: #ffc107;
+            /* Yellow for edit */
+            color: #343a40;
+            border: none;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-custom-edit:hover {
+            background-color: #e0a800;
+        }
+
+        .face-status {
+            font-weight: 600;
+        }
+
+        .face-registered {
+            color: #28a745;
+            /* Green */
+        }
+
+        .face-not-registered {
+            color: #dc3545;
+            /* Red */
+        }
+
+        .alert {
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('teacher_dashboard') }}">แดชบอร์ดอาจารย์</a>
+            <div class="ms-auto">
+                <span class="navbar-text text-white me-3">
+                    สวัสดีอาจารย์ <strong class="text-warning">{{ name }}</strong>!
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light">ออกจากระบบ</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container container-main">
+        {# แสดง Flash messages #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <h3 class="mb-4">รายชื่อนักศึกษาในระบบ</h3>
+
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>รหัสนักศึกษา</th>
+                    <th>ชื่อ</th>
+                    <th>สถานะใบหน้า</th>
+                    <th>จัดการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.student_id }}</td>
+                    <td>{{ student.name }}</td>
+                    <td>
+                        {% if student.face_descriptor %}
+                        <span class="face-status face-registered">ลงทะเบียนแล้ว</span>
+                        {% else %}
+                        <span class="face-status face-not-registered">ยังไม่ลงทะเบียน</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('teacher_edit_student_profile', student_internal_id=student.id) }}"
+                            class="btn btn-custom-edit btn-sm">แก้ไขข้อมูล</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center">ไม่มีข้อมูลนักศึกษาในระบบ</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary mt-3">กลับแดชบอร์ด</a>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

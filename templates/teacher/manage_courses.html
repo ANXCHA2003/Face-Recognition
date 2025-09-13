@@ -1,0 +1,38 @@
+{% extends "teacher/base_teacher.html" %}
+
+{% block title %}จัดการรายวิชา{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>รายวิชาของคุณ</h2>
+        <a href="{{ url_for('teacher_add_course') }}" class="btn btn-primary">เพิ่มรายวิชาใหม่</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <div class="card-body p-0">
+            {% if courses %}
+            <ul class="list-group list-group-flush">
+                {% for course in courses %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ course.course_name_th }} ({{ course.course_id }})</h5>
+                    <a href="{{ url_for('teacher_view_course', course_id=course.id) }}"
+                        class="btn btn-info btn-sm">ดูรายชื่อและเช็คชื่อ</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-center text-muted p-4">คุณยังไม่มีรายวิชาที่สร้างไว้</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

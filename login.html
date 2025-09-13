@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}เข้าสู่ระบบ{% endblock %}
+{% block content %}
+<style>
+    .login-form {
+        display: flex;
+        flex-direction: column;
+        max-width: 320px;
+        margin: 2rem auto;
+    }
+
+    .login-form h2 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .login-form input {
+        padding: 0.75rem;
+        margin-bottom: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+
+    .login-form button {
+        padding: 0.75rem;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+</style>
+<form method="post" class="login-form">
+    <h2>เข้าสู่ระบบสำหรับอาจารย์</h2>
+    <p style="text-align: center; color: #666; margin-bottom: 1rem;">(สำหรับการทดสอบ, กดปุ่มเข้าสู่ระบบได้เลย)</p>
+    <input type="text" name="username" placeholder="ชื่อผู้ใช้ (ทดสอบ)" disabled>
+    <input type="password" name="password" placeholder="รหัสผ่าน (ทดสอบ)" disabled>
+    <button type="submit">เข้าสู่ระบบ</button>
+</form>
+{% endblock %}

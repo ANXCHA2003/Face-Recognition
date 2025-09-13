@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}เพิ่มนักศึกษา{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<style>
+    body {
+        background: linear-gradient(to right, #ffe6f0, #e6f7ff);
+        /* Admin theme */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .form-container {
+        max-width: 500px;
+        margin: 4rem auto;
+        background: white;
+        padding: 2.5rem 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+        color: #ff66a3;
+        /* Admin color */
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #555;
+    }
+
+    .btn-custom {
+        background-color: #ff66a3;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-custom:hover {
+        background-color: #ff3385;
+    }
+
+    .alert {
+        margin-top: 15px;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block body_class %}admin-theme{% endblock %}
+
+{% block content %}
+<div class="form-container shadow-sm">
+    <h2>เพิ่มนักศึกษา</h2>
+
+    <form method="post" novalidate>
+        <div class="mb-3">
+            <label for="student_id" class="form-label">รหัสนักศึกษา</label>
+            <input type="text" class="form-control" id="student_id" name="student_id" required />
+        </div>
+        <div class="mb-3">
+            <label for="name" class="form-label">ชื่อ</label>
+            <input type="text" class="form-control" id="name" name="name" required />
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">รหัสผ่าน</label>
+            <input type="password" class="form-control" id="password" name="password" required />
+        </div>
+        <hr class="my-4">
+        <h5 class="mb-3 text-muted">ข้อมูลเพิ่มเติม (ไม่บังคับ)</h5>
+        <div class="mb-3">
+            <label for="faculty" class="form-label">คณะ</label>
+            <input type="text" class="form-control" id="faculty" name="faculty" />
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="major" class="form-label">โปรแกรมวิชา</label>
+                <input type="text" class="form-control" id="major" name="major" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="year" class="form-label">ชั้นปี</label>
+                <input type="text" class="form-control" id="year" name="year" />
+            </div>
+        </div>
+        <div class="mb-4">
+            <label for="phone" class="form-label">เบอร์โทรศัพท์</label>
+            <input type="tel" class="form-control" id="phone" name="phone" placeholder="เช่น 0812345678" />
+        </div>
+        <div class="mb-4">
+            <label for="parent_line_user_id" class="form-label">LINE User ID ผู้ปกครอง</label>
+            <input type="text" class="form-control" id="parent_line_user_id" name="parent_line_user_id"
+                placeholder="Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+            <small class="form-text text-muted">จำเป็นสำหรับการแจ้งเตือนผ่าน LINE Official Account</small>
+        </div>
+        <button type="submit" class="btn btn-custom-primary w-100">บันทึก</button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary w-100 mt-2">ยกเลิก</a>
+    </form>
+</div>
+{% endblock %}

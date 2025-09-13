@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช็คชื่อสด</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+
+        #video-container {
+            position: relative;
+            width: 640px;
+            height: 480px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            background-color: #000;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #status-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 12px;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 1.25em;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+        }
+
+        #course-title {
+            margin-bottom: 24px;
+            font-size: 1.5em;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 id="course-title">กำลังโหลด...</h1>
+
+    <div id="video-container">
+        <video id="video" autoplay muted playsinline></video>
+        <div id="status-overlay" role="status">กำลังเริ่มต้นระบบกล้อง...</div>
+    </div>
+
+    <!-- Canvas ที่ใช้ในการจับภาพจากวิดีโอ (จะถูกซ่อนไว้) -->
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <!-- Firebase SDKs -->
+    <script src="/__/firebase/12.1.0/firebase-app-compat.js"></script>
+    <script src="/__/firebase/12.1.0/firebase-auth-compat.js"></script>
+    <script src="/__/firebase/12.1.0/firebase-firestore-compat.js"></script>
+    <script src="/__/firebase/12.1.0/firebase-functions-compat.js"></script>
+    <script src="/__/firebase/init.js"></script>
+
+    <!-- โค้ด JavaScript หลักของหน้านี้ -->
+    <script src="/static/live_checkin.js"></script>
+
+</body>
+
+</html>

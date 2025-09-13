@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}ข้อกำหนดในการให้บริการ{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f9fafb;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .content-container {
+        max-width: 800px;
+        margin: 4rem auto;
+        background: white;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    h1 {
+        color: #1f2937;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    p {
+        color: #4b5563;
+        line-height: 1.8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content-container">
+        <h1>ข้อกำหนดในการให้บริการ</h1>
+        <p>
+            (นี่คือเนื้อหาตัวอย่าง) ยินดีต้อนรับสู่ระบบเช็คชื่อด้วยใบหน้า
+            การใช้งานแอปพลิเคชันนี้แสดงว่าคุณยอมรับข้อกำหนดและเงื่อนไขต่อไปนี้
+        </p>
+        <p>
+            <strong>การใช้งานที่ได้รับอนุญาต:</strong>
+            คุณตกลงที่จะใช้ระบบนี้เพื่อวัตถุประสงค์ทางการศึกษาตามที่สถาบันกำหนดเท่านั้น การกระทำใดๆ
+            ที่เป็นการทุจริตหรือพยายามหลีกเลี่ยงระบบถือเป็นการละเมิดข้อตกลง
+        </p>
+        <p>
+            <strong>ความรับผิดชอบของผู้ใช้:</strong> คุณมีหน้าที่รับผิดชอบในการรักษารหัสผ่านของคุณให้เป็นความลับ
+            และรับผิดชอบต่อกิจกรรมทั้งหมดที่เกิดขึ้นภายใต้บัญชีของคุณ
+        </p>
+        <div class="text-center mt-4">
+            <a href="javascript:history.back()" class="btn btn-secondary">กลับไปหน้าก่อนหน้า</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
